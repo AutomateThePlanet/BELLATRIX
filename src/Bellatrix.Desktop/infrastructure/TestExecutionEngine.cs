@@ -24,6 +24,7 @@ public class TestExecutionEngine
 {
     public void StartApp(AppInitializationInfo appConfiguration, ServicesCollection childContainer)
     {
+        var currentContainer = ServicesCollection.Current;
         try
         {
             var wrappedWebDriver = WrappedWebDriverCreateService.Create(appConfiguration, childContainer);
@@ -41,6 +42,12 @@ public class TestExecutionEngine
             childContainer.RegisterNull<int?>();
             childContainer.RegisterNull<IWebElement>();
             childContainer.RegisterNull<AppiumElement>();
+
+            // Also register on Current (Main outside [Test]) so SetUp/TearDown don't auto-construct a driver.
+            currentContainer.RegisterInstance(wrappedWebDriver);
+            currentContainer.RegisterNull<int?>();
+            currentContainer.RegisterNull<IWebElement>();
+            currentContainer.RegisterNull<AppiumElement>();
             IsAppStartedCorrectly = true;
         }
         catch (Exception e)

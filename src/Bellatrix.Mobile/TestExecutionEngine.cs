@@ -24,12 +24,14 @@ public class TestExecutionEngine
 {
     public void StartApp(AppConfiguration appConfiguration, ServicesCollection childContainer)
     {
+        var currentContainer = ServicesCollection.Current;
         try
         {
             if (appConfiguration.MobileOSType.Equals(MobileOSType.Android))
             {
                 var wrappedWebDriver = WrappedAppiumCreateService.CreateAndroidDriver(appConfiguration, childContainer);
                 childContainer.RegisterInstance(wrappedWebDriver);
+                currentContainer.RegisterInstance(wrappedWebDriver);
                 try
                 {
                     wrappedWebDriver.HideKeyboard();
@@ -41,7 +43,8 @@ public class TestExecutionEngine
             }
             else
             {
-                WrappedAppiumCreateService.CreateIOSDriver(appConfiguration, childContainer);
+                var wrappedWebDriver = WrappedAppiumCreateService.CreateIOSDriver(appConfiguration, childContainer);
+                currentContainer.RegisterInstance(wrappedWebDriver);
             }
 
             childContainer.RegisterInstance(childContainer.Resolve<ComponentCreateService>());
@@ -49,6 +52,11 @@ public class TestExecutionEngine
             childContainer.RegisterNull<IWebElement>();
             childContainer.RegisterNull<AppiumElement>();
             childContainer.RegisterNull<AppiumElement>();
+
+            // Also register on Current (Main outside [Test]) so SetUp/TearDown don't auto-construct a driver.
+            currentContainer.RegisterNull<int?>();
+            currentContainer.RegisterNull<IWebElement>();
+            currentContainer.RegisterNull<AppiumElement>();
             IsAppStartedCorrectly = true;
         }
         catch (Exception e)
