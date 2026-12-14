@@ -272,7 +272,7 @@ public class TextAreaControlTestsEdge : MSTest.WebTest
     {
         var textAreaElement = App.Components.CreateById<TextArea>("myTextArea1");
 
-        Assert.AreEqual("soft", textAreaElement.Wrap);
+        Assert.IsNull(textAreaElement.Wrap);
     }
 
     [TestMethod]

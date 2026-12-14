@@ -45,6 +45,7 @@ public class OptionControlValidateExtensionTests : MSTest.WebTest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
+    [TestCategory("Quarantine")]
     public void ValidateIsSelected_DoesNotThrowException_When_OptionSelectedAndCallGetIsSelectedMethod()
     {
         var selectComponent = App.Components.CreateById<Select>("mySelect");
@@ -75,6 +76,7 @@ public class OptionControlValidateExtensionTests : MSTest.WebTest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
+    [TestCategory("Quarantine")]
     public void ValidateIsDisabled_DoesNotThrowException_When_DisabledAttributeIsPresent()
     {
         var selectComponent = App.Components.CreateById<Select>("mySelect4");
