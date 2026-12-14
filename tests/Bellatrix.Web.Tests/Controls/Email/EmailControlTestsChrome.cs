@@ -35,6 +35,17 @@ public class EmailControlTestsChrome : MSTest.WebTest
 
     [TestMethod]
     [TestCategory(Categories.Chrome), TestCategory(Categories.Windows), TestCategory(Categories.OSX)]
+    public void InputEventRaised_When_UseSetEmailMethod_Chrome()
+    {
+        var emailElement = App.Components.CreateById<Email>("myEmail11");
+
+        emailElement.SetEmail("aangelov@bellatrix.solutions");
+
+        Assert.AreEqual("aangelov@bellatrix.solutions", App.Components.CreateById<Div>("myEmail11InputEventValue").InnerText);
+    }
+
+    [TestMethod]
+    [TestCategory(Categories.Chrome), TestCategory(Categories.Windows), TestCategory(Categories.OSX)]
     public void GetEmailReturnsCorrectEmail_When_DefaultEmailIsSet_Chrome()
     {
         var emailElement = App.Components.CreateById<Email>("myEmail3");
