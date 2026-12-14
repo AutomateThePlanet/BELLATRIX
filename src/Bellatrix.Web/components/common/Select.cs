@@ -76,7 +76,7 @@ public class Select : Component, IComponentDisabled, IComponentRequired, ICompon
             {
                 By = select.By,
                 WrappedElement = option,
-                ShouldCacheElement = false,
+                ShouldCacheElement = true,
                 ComponentName = ComponentName,
                 PageName = PageName,
             };
