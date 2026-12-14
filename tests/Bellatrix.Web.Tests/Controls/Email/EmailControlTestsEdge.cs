@@ -38,6 +38,18 @@ public class EmailControlTestsEdge : MSTest.WebTest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
+    public void InputEventRaised_When_UseSetEmailMethod_Edge()
+    {
+        var emailElement = App.Components.CreateById<Email>("myEmail11");
+
+        emailElement.SetEmail("aangelov@bellatrix.solutions");
+
+        Assert.AreEqual("aangelov@bellatrix.solutions", App.Components.CreateById<Div>("myEmail11InputEventValue").InnerText);
+    }
+
+    [TestMethod]
+    [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
     public void GetEmailReturnsCorrectEmail_When_DefaultEmailIsSet_Edge()
     {
         var emailElement = App.Components.CreateById<Email>("myEmail3");
