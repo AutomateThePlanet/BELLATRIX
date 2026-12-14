@@ -34,7 +34,7 @@ public class Time : Component, IComponentDisabled, IComponentValue, IComponentTi
 
     public virtual void SetTime(int hours, int minutes)
     {
-        SetValue(SettingTime, TimeSet, $"{hours}:{minutes}:00");
+        SetValue(SettingTime, TimeSet, $"{hours:D2}:{minutes:D2}:00");
     }
 
     public virtual void Hover()
