@@ -30,7 +30,8 @@ public class TestsInitialize
         AllurePlugin.Add();
         string workingDir = Path.Combine(ProcessProvider.GetEntryProcessApplicationPath(), "Demos", "TestAPI");
         _testApiProcess = ProcessProvider.StartProcess("dotnet", workingDir, " run", true);
-        ProcessProvider.WaitPortToGetBusy(55215);
+        // "dotnet run" builds the test API before it listens; the default 30 s is not enough on a CI runner.
+        ProcessProvider.WaitPortToGetBusy(60715, 180000);
     }
 
     [AssemblyCleanup]

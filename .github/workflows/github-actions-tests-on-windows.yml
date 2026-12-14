@@ -22,14 +22,13 @@ name: Tests on Windows
 #   static component event handlers of one test class still firing in other classes (e.g. an AnchorControlEventsTests
 #   handler failing inside DateControlEventsTests), plus attribute reads (readonly, required, wrap, spellcheck) that
 #   return empty. Needs its own triage before it can gate pull requests.
-# - tests/Bellatrix.API.Tests: all 34 CI tests fail with "Request resource doesn't contain a valid scheme for an empty
-#   base URL": App.GetApiClientService never applies apiSettings.baseUrl (those lines are commented out in
-#   src/Bellatrix.Api/App.cs). Framework bug; the tests are fine.
 # - Web and Playwright classes that open live sites (demos.bellatrix.solutions and others), excluded by name in
 #   LIVE_SITE_TESTS (apply it to the Playwright project too if it is added back): CaptureHttpTrafficTests,
 #   CommonControlsTests, FullPageScreenshotsOnFailTests, TestWorkflowHooksTests, VideoRecordingTests.
 #
-# Run here: tests/Bellatrix.Web.Tests, Selenium with headed Edge on the runner's desktop session, local test pages.
+# Run here: tests/Bellatrix.Web.Tests, Selenium with headed Edge on the runner's desktop session, local test pages;
+# tests/Bellatrix.API.Tests, against the MediaStore test API (Bellatrix.API.DemoApps, net6.0) that the test assembly
+# starts on http://localhost:60715.
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -46,7 +45,10 @@ jobs:
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          # 6.0.x: runtime for the MediaStore test API that tests/Bellatrix.API.Tests starts.
+          dotnet-version: |
+            6.0.x
+            10.0.x
       - name: Install dependencies
         run: dotnet restore
       - name: Build
@@ -54,6 +56,9 @@ jobs:
       - name: Web tests (Selenium, Edge, local test pages)
         if: success() || failure()
         run: dotnet test tests/Bellatrix.Web.Tests/Bellatrix.Web.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine$env:LIVE_SITE_TESTS"
+      - name: API tests (local MediaStore test API)
+        if: success() || failure()
+        run: dotnet test tests/Bellatrix.API.Tests/Bellatrix.API.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine"
       - name: Upload test results
         if: success() || failure()
         uses: actions/upload-artifact@v4
