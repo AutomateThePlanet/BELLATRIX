@@ -50,6 +50,18 @@ public class TimeControlTestsEdge : MSTest.WebTest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
+    public void SingleDigitTimeSet_When_UseSetTimeMethod_Edge()
+    {
+        var timeElement = App.Components.CreateById<Time>("myTime");
+
+        timeElement.SetTime(9, 5);
+
+        Assert.AreEqual("09:05:00", timeElement.GetTime());
+    }
+
+    [TestMethod]
+    [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
     public void GetTimeReturnsCorrectTime_When_DefaultTimeIsSet_Edge()
     {
         var timeElement = App.Components.CreateById<Time>("myTime2");
