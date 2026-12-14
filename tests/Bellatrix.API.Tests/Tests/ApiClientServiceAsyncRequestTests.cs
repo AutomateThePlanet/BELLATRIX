@@ -28,7 +28,6 @@ namespace Bellatrix.API.Tests;
 [JwtAuthenticationStrategy(GlobalConstants.JwtToken)]
 [AllureFeature("Async Requests")]
 [AllureSuite("Async Requests")]
-[TestCategory("Quarantine")]
 public class ApiClientServiceAsyncRequestTests : MSTest.APITest
 {
     private ApiClientService _apiClientService;
