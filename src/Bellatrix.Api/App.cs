@@ -83,7 +83,6 @@ public class App
 
         if (!isClientRegistered || client == null)
         {
-            client = new ApiClientService();
             if (string.IsNullOrEmpty(url))
             {
                 var apiSettingsConfig = ConfigurationService.GetSection<ApiSettings>();
@@ -92,12 +91,11 @@ public class App
                     throw new SettingsNotFoundException("apiSettings");
                 }
 
-                ////client.WrappedClient.AddDefaultUrlSegment(new Uri(apiSettingsConfig.BaseUrl));
+                url = apiSettingsConfig.BaseUrl;
             }
-            else
-            {
-                ////client.WrappedClient.BaseUrl = new Uri(url);
-            }
+
+            // RestSharp 107+ sets the base URL only when the client is created (RestClientOptions.BaseUrl).
+            client = new ApiClientService(url);
 
             ////if (sharedCookies)
             ////{

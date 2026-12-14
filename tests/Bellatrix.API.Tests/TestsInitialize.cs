@@ -30,7 +30,7 @@ public class TestsInitialize
         AllurePlugin.Add();
         string workingDir = Path.Combine(ProcessProvider.GetEntryProcessApplicationPath(), "Demos", "TestAPI");
         _testApiProcess = ProcessProvider.StartProcess("dotnet", workingDir, " run", true);
-        ProcessProvider.WaitPortToGetBusy(55215);
+        ProcessProvider.WaitPortToGetBusy(60715);
     }
 
     [AssemblyCleanup]
