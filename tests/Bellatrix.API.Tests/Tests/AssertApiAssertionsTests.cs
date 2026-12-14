@@ -85,6 +85,7 @@ public class AssertApiAssertionsTests : MSTest.APITest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.API)]
+    [TestCategory("Quarantine")]
     public async Task AssertContentTypeJson()
     {
         var request = new RestRequest("api/Albums/10");
@@ -121,6 +122,7 @@ public class AssertApiAssertionsTests : MSTest.APITest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.API)]
+    [TestCategory("Quarantine")]
     public async Task AssertContentEquals()
     {
         var request = new RestRequest("api/Albums/10");

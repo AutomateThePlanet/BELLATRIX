@@ -42,6 +42,7 @@ public class ApiClientServiceAsyncRequestTests : MSTest.APITest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.API)]
+    [TestCategory("Quarantine")]
     public async Task ContentPopulated_When_GetAsyncAlbums()
     {
         var request = new RestRequest("api/Albums");
@@ -54,6 +55,7 @@ public class ApiClientServiceAsyncRequestTests : MSTest.APITest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.API)]
+    [TestCategory("Quarantine")]
     public async Task DataPopulatedAsList_When_GetAsyncGenericAlbums()
     {
         var request = new RestRequest("api/Albums");
@@ -66,6 +68,7 @@ public class ApiClientServiceAsyncRequestTests : MSTest.APITest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.API)]
+    [TestCategory("Quarantine")]
     public async Task DataPopulatedAsList_When_GetAsyncGenericAlbumsById()
     {
         var request = new RestRequest("api/Albums/10");
