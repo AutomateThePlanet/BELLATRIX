@@ -46,6 +46,17 @@ public class TimeControlTestsChrome : MSTest.WebTest
 
     [TestMethod]
     [TestCategory(Categories.Chrome), TestCategory(Categories.Windows), TestCategory(Categories.OSX)]
+    public void SingleDigitTimeSet_When_UseSetTimeMethod_Chrome()
+    {
+        var timeElement = App.Components.CreateById<Time>("myTime");
+
+        timeElement.SetTime(9, 5);
+
+        Assert.AreEqual("09:05:00", timeElement.GetTime());
+    }
+
+    [TestMethod]
+    [TestCategory(Categories.Chrome), TestCategory(Categories.Windows), TestCategory(Categories.OSX)]
     public void GetTimeReturnsCorrectTime_When_DefaultTimeIsSet_Chrome()
     {
         var timeElement = App.Components.CreateById<Time>("myTime2");
