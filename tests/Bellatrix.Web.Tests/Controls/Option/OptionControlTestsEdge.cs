@@ -46,7 +46,6 @@ public class OptionControlTestsEdge : MSTest.WebTest
     [TestMethod]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
-    [TestCategory("Quarantine")]
     public void ReturnTrue_When_OptionSelectedAndCallGetIsSelectedMethod_Edge()
     {
         var selectComponent = App.Components.CreateById<Select>("mySelect");

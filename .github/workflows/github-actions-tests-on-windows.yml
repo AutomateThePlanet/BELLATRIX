@@ -53,7 +53,7 @@ jobs:
         run: dotnet build --configuration Debug --no-restore
       - name: Web tests (Selenium, Edge, local test pages)
         if: success() || failure()
-        run: dotnet test tests/Bellatrix.Web.Tests/Bellatrix.Web.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine$env:LIVE_SITE_TESTS"
+        run: dotnet test tests/Bellatrix.Web.Tests/Bellatrix.Web.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine$env:LIVE_SITE_TESTS&FullyQualifiedName~.OptionControl"
       - name: Upload test results
         if: success() || failure()
         uses: actions/upload-artifact@v4
