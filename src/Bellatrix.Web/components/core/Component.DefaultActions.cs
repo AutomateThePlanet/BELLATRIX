@@ -77,6 +77,14 @@ public partial class Component
     {
         gettingValue?.Invoke(this, new ComponentActionEventArgs(this, value));
         SetAttribute("value", value);
+
+        // React, Vue and Angular controlled inputs ignore a changed "value" attribute. Set the value through the
+        // prototype's native setter (so React's value tracker sees the change) and raise bubbling input and change events.
+        JavaScriptService.Execute(
+            "var d = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(arguments[0]), 'value'); if (d && d.set) { d.set.call(arguments[0], arguments[1]); } else { arguments[0].value = arguments[1]; } arguments[0].dispatchEvent(new Event('input', { bubbles: true })); arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
+            WrappedElement,
+            value);
+
         gotValue?.Invoke(this, new ComponentActionEventArgs(this, value));
     }
 

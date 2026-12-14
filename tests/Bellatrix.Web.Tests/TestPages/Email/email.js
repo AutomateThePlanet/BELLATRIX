@@ -12,3 +12,7 @@ window.onscroll = function (ev) {
         document.getElementById("myURL12").style.color = "red";
     }
 };
+
+document.getElementById("myEmail11").addEventListener("input", function (ev) {
+    document.getElementById("myEmail11InputEventValue").textContent = ev.target.value;
+});
