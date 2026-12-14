@@ -57,6 +57,7 @@ public static class DisposeDriverService
         finally 
         { 
             container?.UnregisterSingleInstance<IWebDriver>(); 
+            UnregisterFromMainAndCurrent(webDriver);
         }
 
         ProcessCleanupService.KillPreviousDriversAndBrowsersOsAgnostic(TestRunStartTime);
@@ -66,9 +67,10 @@ public static class DisposeDriverService
     {
         foreach (var childContainer in ServicesCollection.Main.GetChildServicesCollections())
         {
+            IWebDriver driver = null;
             try
             {
-                var driver = childContainer.Resolve<IWebDriver>();
+                driver = childContainer.Resolve<IWebDriver>();
                 driver?.Close();
                 driver?.Quit();
                 driver?.Dispose();
@@ -80,6 +82,25 @@ public static class DisposeDriverService
             finally
             {
                 childContainer?.UnregisterSingleInstance<IWebDriver>();
+                UnregisterFromMainAndCurrent(driver);
+            }
+        }
+    }
+
+    // TestExecutionEngine.StartBrowser registers the driver on the test container and on ServicesCollection.Current.
+    // Drop that second reference too, so a later Dispose() (App.Dispose) does not close the same, disposed driver again.
+    private static void UnregisterFromMainAndCurrent(IWebDriver disposedDriver)
+    {
+        if (disposedDriver == null)
+        {
+            return;
+        }
+
+        foreach (var collection in new[] { ServicesCollection.Main, ServicesCollection.Current })
+        {
+            if (ReferenceEquals(collection?.Resolve<IWebDriver>(), disposedDriver))
+            {
+                collection.UnregisterSingleInstance<IWebDriver>();
             }
         }
     }
