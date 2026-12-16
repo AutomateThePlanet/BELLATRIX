@@ -23,8 +23,8 @@ namespace Bellatrix.Web.Tests.Llm;
 [TestClass]
 public class SnapshotLinesParityTests
 {
-    // SHA-256 of snapshot-lines-collector.js in BELLATRIX-Agent at 541e93cae232a552837c0dfb289e3f4d50432738 (LF line endings).
-    private const string AgentCollectorSha256 = "95c24715e4c28e9d03d381c5f6b1a045839bcc7ea3f6bd7f0d7299f0a35c3bbe";
+    // SHA-256 of snapshot-lines-collector.js in BELLATRIX-Agent at bd3bc35b2b27754171540447bbfebf44808d15b4 (LF line endings).
+    private const string AgentCollectorSha256 = "27066ada89e4dcc845a407f4f90ffcaaf390373ad4c73509cf352037c480f297";
 
     [TestMethod]
     [TestCategory(Categories.CI)]

@@ -1,4 +1,4 @@
-// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/VolatilityRules.cs at 541e93cae232a552837c0dfb289e3f4d50432738. Do not edit here; change the Agent copy and re-copy.
+// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/VolatilityRules.cs at bd3bc35b2b27754171540447bbfebf44808d15b4. Do not edit here; change the Agent copy and re-copy.
 using System.Text.RegularExpressions;
 
 namespace Bellatrix.LLM.Snapshots.Lines;
@@ -76,6 +76,24 @@ public static class VolatilityRules
 
     /// <summary>The names of every rule, in evaluation order.</summary>
     public static IReadOnlyList<string> RuleNames { get; } = Rules.Select(r => r.Name).ToArray();
+
+    // The rules that detect a tool-generated hash or scope marker. Counters and id-shaped rules (numeric suffixes, all-digit
+    // ids, hex runs, framework counters) are not in it: a number inside visible text is data, not a generated token.
+    private static readonly HashSet<string> HashRules = new(StringComparer.Ordinal)
+    {
+        "emotion", "styled-components", "styled-jsx", "css-module-legacy", "css-module", "css-module-dashes",
+        "angular-scope", "vue-scoped", "react-useid",
+    };
+
+    /// <summary>
+    /// True when a token of <b>free text</b> (an aria-label, a placeholder, visible text) looks like a generated hash or
+    /// scope marker (<c>css-1m3qz4e</c>, <c>sc-bdVaJa</c>, <c>Name_x__hash</c>, <c>_ngcontent-…</c>, <c>data-v-…</c>,
+    /// <c>:r0:</c>). Counter and id rules do not apply to text, so <c>12345</c> or <c>Item-2024</c> pass.
+    /// </summary>
+    public static bool IsGeneratedHash(string? token)
+        => !string.IsNullOrWhiteSpace(token) && Rules.Any(rule =>
+            HashRules.Contains(rule.Name)
+            && ((rule.IdPattern?.IsMatch(token.Trim()) ?? false) || (rule.ClassPattern?.IsMatch(token.Trim()) ?? false)));
 
     /// <summary>The name of the first rule the token matches, or null when it looks hand-written.</summary>
     public static string? MatchingRule(string? token, TokenKind kind)

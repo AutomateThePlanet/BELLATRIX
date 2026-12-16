@@ -1,4 +1,4 @@
-// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/RawElementRecord.cs at 541e93cae232a552837c0dfb289e3f4d50432738. Do not edit here; change the Agent copy and re-copy.
+// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/RawElementRecord.cs at bd3bc35b2b27754171540447bbfebf44808d15b4. Do not edit here; change the Agent copy and re-copy.
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -44,8 +44,20 @@ public sealed class RawElementRecord
     /// <summary>True when the element has a rendered, non-empty box (or <c>display: contents</c>).</summary>
     [JsonPropertyName("visible")] public bool Visible { get; set; }
 
+    /// <summary>
+    /// The printed line's ref (<c>n&lt;ref&gt;</c>) when the formatter printed this element; set by the snapshot store
+    /// when it saves the records, never by the collector.
+    /// </summary>
+    [JsonPropertyName("ref")] public int? Ref { get; set; }
+
     /// <summary>Tag names of the enclosing shadow hosts, outermost first; empty outside shadow DOM.</summary>
     [JsonPropertyName("hostChain")] public List<string> HostChain { get; set; } = new();
+
+    /// <summary>The raw id of each host in <see cref="HostChain"/> ("" when it has none), parallel to it; empty when no host has an id.</summary>
+    [JsonPropertyName("hostIds")] public List<string> HostIds { get; set; } = new();
+
+    /// <summary>The id of host <paramref name="index"/> of <see cref="HostChain"/>, or null.</summary>
+    public string? HostId(int index) => index < HostIds.Count && HostIds[index].Length > 0 ? HostIds[index] : null;
 
     /// <summary>
     /// True for button, a, input, select, textarea, label, option, summary, or an element whose role is button, link,
@@ -62,6 +74,10 @@ public sealed class RawElementRecord
     public static IReadOnlyList<RawElementRecord> ParseArray(string json)
         => JsonSerializer.Deserialize<List<RawElementRecord>>(string.IsNullOrWhiteSpace(json) ? "[]" : json, Json)
            ?? new List<RawElementRecord>();
+
+    /// <summary>Parses the JSON object the collector returns in single-element mode.</summary>
+    public static RawElementRecord ParseOne(string json)
+        => JsonSerializer.Deserialize<RawElementRecord>(json, Json) ?? throw new InvalidDataException("The collector returned no record.");
 
     private string FirstRole()
     {

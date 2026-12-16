@@ -15,7 +15,12 @@
 //   textContent only for interactive elements (may be an empty string); DOM text, never CSS-rendered text
 //   visible   rendered with a non-empty box (display:contents counts as visible); false is kept, not dropped
 //   hostChain tag names of the shadow hosts that enclose the element, outermost first
-return (function () {
+//   hostIds   the raw id of each of those hosts ('' when it has none), parallel to hostChain; omitted when no host has one
+//
+// Single-element mode: when the first script argument is an element, the script returns the JSON of that one record
+// (parent -1) instead of walking the page. Same code path, so "what the collector says about this element" can be
+// compared with a saved record (the locator verb's on-target check).
+return (function (target) {
     'use strict';
 
     var ATTRIBUTES = ['id', 'data-testid', 'data-test', 'data-qa', 'aria-label', 'role', 'name', 'placeholder',
@@ -62,39 +67,23 @@ return (function () {
         return /\S/.test(text) ? text : '';
     }
 
-    function hostChainOf(el) {
-        var chain = [];
+    function hostsOf(el) {
+        var tags = [];
+        var ids = [];
+        var any = false;
         var root = el.getRootNode();
         while (root && root.host) {
-            chain.unshift(root.host.localName);
+            tags.unshift(root.host.localName);
+            var hostId = root.host.getAttribute('id') || '';
+            if (hostId !== '') any = true;
+            ids.unshift(hostId);
             root = root.host.getRootNode();
         }
-        return chain;
+        return { tags: tags, ids: any ? ids : [] };
     }
 
-    // What the browser renders below an element: an OPEN shadow root replaces the light children, and a slot
-    // renders what is assigned to it (or its fallback content).
-    function childrenOf(el) {
-        if (el.shadowRoot) return el.shadowRoot.children;
-        if (el.localName === 'slot' && el.getRootNode() instanceof ShadowRoot) {
-            return el.assignedElements({ flatten: true });
-        }
-        return el.children;
-    }
-
-    var records = [];
-    var stack = [];
-    if (document.body) stack.push({ el: document.body, parent: -1 });
-
-    while (stack.length) {
-        var frame = stack.pop();
-        var el = frame.el;
-        if (SKIPPED_TAGS[el.localName] === true || isHiddenInput(el)) continue;
-
-        var style = window.getComputedStyle(el);
-        if (style.display === 'none') continue; // nothing below a display:none element can render
-
-        var record = { tag: el.localName, parent: frame.parent };
+    function recordOf(el, parent, style) {
+        var record = { tag: el.localName, parent: parent };
         var attrs = null;
         for (var a = 0; a < ATTRIBUTES.length; a++) {
             var value = el.getAttribute(ATTRIBUTES[a]);
@@ -110,15 +99,44 @@ return (function () {
         if (isInteractive(el)) record.textContent = el.textContent || '';
         record.visible = isVisible(el, style);
 
-        var chain = hostChainOf(el);
-        if (chain.length > 0) record.hostChain = chain;
+        var hosts = hostsOf(el);
+        if (hosts.tags.length > 0) record.hostChain = hosts.tags;
+        if (hosts.ids.length > 0) record.hostIds = hosts.ids;
+        return record;
+    }
+
+    // What the browser renders below an element: an OPEN shadow root replaces the light children, and a slot
+    // renders what is assigned to it (or its fallback content).
+    function childrenOf(el) {
+        if (el.shadowRoot) return el.shadowRoot.children;
+        if (el.localName === 'slot' && el.getRootNode() instanceof ShadowRoot) {
+            return el.assignedElements({ flatten: true });
+        }
+        return el.children;
+    }
+
+    if (target && target.nodeType === 1) {
+        return JSON.stringify(recordOf(target, -1, window.getComputedStyle(target)));
+    }
+
+    var records = [];
+    var stack = [];
+    if (document.body) stack.push({ el: document.body, parent: -1 });
+
+    while (stack.length) {
+        var frame = stack.pop();
+        var el = frame.el;
+        if (SKIPPED_TAGS[el.localName] === true || isHiddenInput(el)) continue;
+
+        var style = window.getComputedStyle(el);
+        if (style.display === 'none') continue; // nothing below a display:none element can render
 
         var index = records.length;
-        records.push(record);
+        records.push(recordOf(el, frame.parent, style));
 
         var children = childrenOf(el);
         for (var c = children.length - 1; c >= 0; c--) stack.push({ el: children[c], parent: index });
     }
 
     return JSON.stringify(records);
-})();
+})(arguments.length > 0 ? arguments[0] : null);

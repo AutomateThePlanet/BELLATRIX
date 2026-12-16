@@ -1,4 +1,4 @@
-// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/SnapshotLinesCollector.cs at 541e93cae232a552837c0dfb289e3f4d50432738. Do not edit here; change the Agent copy and re-copy.
+// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/SnapshotLinesCollector.cs at bd3bc35b2b27754171540447bbfebf44808d15b4. Do not edit here; change the Agent copy and re-copy.
 using System.Reflection;
 
 namespace Bellatrix.LLM.Snapshots.Lines;
