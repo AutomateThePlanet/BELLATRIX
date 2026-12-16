@@ -15,7 +15,6 @@
 using System;
 using Bellatrix.Web.Components;
 using Bellatrix.Web.Tests.Controls.Table;
-using Microsoft.TeamFoundation.Common;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Bellatrix.Web.Tests.Controls.ShadowDom;
