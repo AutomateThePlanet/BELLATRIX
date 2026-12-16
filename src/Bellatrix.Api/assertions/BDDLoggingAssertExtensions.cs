@@ -19,7 +19,7 @@ public class BDDLoggingAssertExtensions : AssertExtensionsEventHandlers
 
     protected override void AssertContentEncodingEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation($"Assert response Cache-Info header is equal to {arg.ActionValue}.");
 
-    protected override void AssertContentEqualsEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation($"Assert response content is equal to {arg.ActionValue}.");
+    protected override void AssertContentEqualsEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation("Assert response content is equal to {0}.", arg.ActionValue);
 
     protected override void AssertContentNotContainsEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation($"Assert response content does not contain {arg.ActionValue}.");
 
