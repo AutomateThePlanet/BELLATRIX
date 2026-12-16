@@ -139,7 +139,7 @@ public static class AssertExtensions
     public static void AssertResponseHeader(this MeasuredResponse response, string headerName, string headerExpectedValue)
     {
         AssertResponseHeaderEvent?.Invoke(response, new ApiAssertEventArgs(response, $"{headerName}"));
-        var headerParameter = response.Headers.FirstOrDefault(x => x.Name.ToLower().Equals(headerName.ToLower()));
+        var headerParameter = response.Headers.Concat(response.ContentHeaders ?? Array.Empty<HeaderParameter>()).FirstOrDefault(x => x.Name.ToLower().Equals(headerName.ToLower()));
         if (headerParameter == null)
         {
             throw new ArgumentNullException($"No header was present with name {headerName}");

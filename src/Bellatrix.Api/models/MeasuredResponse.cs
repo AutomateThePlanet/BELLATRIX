@@ -37,6 +37,7 @@ public class MeasuredResponse
 #pragma warning disable CS0618 // Type or member is obsolete
     public IReadOnlyCollection<HeaderParameter> Headers => _restResponse.Headers;
 #pragma warning restore CS0618 // Type or member is obsolete
+    public IReadOnlyCollection<HeaderParameter> ContentHeaders => _restResponse.ContentHeaders;
     public RestRequest Request { get => _restResponse.Request; set => _restResponse.Request = value; }
     public string ContentType { get => _restResponse.ContentType; set => _restResponse.ContentType = value; }
     public long ContentLength { get => _restResponse.Content.Length; set => _restResponse.ContentLength = value; }
