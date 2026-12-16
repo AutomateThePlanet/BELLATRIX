@@ -244,4 +244,29 @@ public class AssertApiAssertionsTests : MSTest.APITest
                                   }";
         response.AssertSchema(expectedSchema);
     }
+
+    [TestMethod]
+    [TestCategory(Categories.CI)]
+    [TestCategory(Categories.API)]
+    public void AssertJsonSchema_ThrowsWithMessagesWhenResponseDoesNotMatchSchema()
+    {
+        var response = new MeasuredResponse(new RestResponse(new RestRequest()) { Content = "{\"albumId\": 10}" }, System.TimeSpan.Zero);
+        var schemaWithWrongType = @"{ ""type"": ""object"", ""properties"": { ""albumId"": { ""type"": ""string"" } }, ""required"": [""albumId""] }";
+
+        var exception = Assert.ThrowsExactly<ApiAssertException>(() => response.AssertSchema(schemaWithWrongType));
+
+        StringAssert.Contains(exception.Message, "JSON Schema is not valid");
+        StringAssert.Contains(exception.Message, "albumId");
+    }
+
+    [TestMethod]
+    [TestCategory(Categories.CI)]
+    [TestCategory(Categories.API)]
+    public void AssertJsonSchema_AcceptsMatchingArrayResponse()
+    {
+        var response = new MeasuredResponse(new RestResponse(new RestRequest()) { Content = "[{\"albumId\": 1}, {\"albumId\": 2}]" }, System.TimeSpan.Zero);
+        var schema = @"{ ""type"": ""array"", ""items"": { ""type"": ""object"", ""properties"": { ""albumId"": { ""type"": ""integer"" } }, ""required"": [""albumId""] } }";
+
+        response.AssertSchema(schema);
+    }
 }
