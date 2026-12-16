@@ -57,6 +57,8 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
 
     public static event EventHandler<ComponentActionEventArgs> Focusing;
     public static event EventHandler<ComponentActionEventArgs> Focused;
+    public static event EventHandler<ElementResolvedEventArgs> ElementResolved;
+    public static event EventHandler<ElementResolveFailedEventArgs> ElementResolveFailed;
 
     protected WebElement _wrappedElement;
     private readonly ComponentWaitService _elementWaiter;
@@ -110,6 +112,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
         try
         {
             var element = By.Resolve(WrappedBrowser.CurrentPage);
+            ElementResolved?.Invoke(this, new ElementResolvedEventArgs(this, element));
 
             if (_llmSettings != null && _llmSettings.EnableSelfHealing)
             {
@@ -121,6 +124,14 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
         }
         catch (Exception ex)
         {
+            var resolveFailedArgs = new ElementResolveFailedEventArgs(this, ex);
+            ElementResolveFailed?.Invoke(this, resolveFailedArgs);
+            if (resolveFailedArgs.ResolvedElement != null)
+            {
+                ElementResolved?.Invoke(this, new ElementResolvedEventArgs(this, resolveFailedArgs.ResolvedElement));
+                return resolveFailedArgs.ResolvedElement;
+            }
+
             if (_llmSettings == null || !_llmSettings.EnableSelfHealing)
             {
                 throw new TimeoutException($"Element not found: {By?.Value}", ex);
