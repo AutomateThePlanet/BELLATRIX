@@ -114,7 +114,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
 
             if (_llmSettings != null && _llmSettings.EnableSelfHealing)
             {
-                var snapshot = _viewSnapshotProvider.GetCurrentViewSnapshot();
+                var snapshot = _viewSnapshotProvider.GetLocatorSnapshot();
                 LocatorSelfHealingService.SaveWorkingLocator(By.ToString(), snapshot, WrappedBrowser.CurrentPage.Url);
             }
 
@@ -127,7 +127,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
                 throw new TimeoutException($"Element not found: {By?.Value}", ex);
             }
 
-            var snapshot = _viewSnapshotProvider.GetCurrentViewSnapshot();
+            var snapshot = _viewSnapshotProvider.GetLocatorSnapshot();
             var healedLocator = LocatorSelfHealingService.TryHeal(By.ToString(), snapshot, WrappedBrowser.CurrentPage.Url);
 
             if (!string.IsNullOrWhiteSpace(healedLocator))

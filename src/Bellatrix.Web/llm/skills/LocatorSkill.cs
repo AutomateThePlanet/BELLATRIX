@@ -44,7 +44,7 @@ Your task is to generate a valid, simple, and reliable **XPath selector** for lo
 🔹 **Previously Tried and Failed Selectors:**  
 {failedInfo}
 
-🔹 **Visible Interactive Elements on the Page:**  
+🔹 **Page Elements** (one element per line; `n12` is a reference, never a locator; `[S:a>b]` means inside the shadow roots of hosts a > b; `{'{'}...{'}'}` is visible text; generated tokens are already removed):  
 {htmlSummary}
 
 ---
@@ -56,7 +56,6 @@ Your task is to generate a valid, simple, and reliable **XPath selector** for lo
 - Prefer stable attributes in this order: `@data-testid` / `@data-test` / `@data-qa`, then static `@id`, `@name`, `@aria-label` (or role + accessible name), `@placeholder`, `@type`, then `normalize-space()` text for interactive elements, structural paths last
 - Use `contains(...)` and `normalize-space(...)` for partial or trimmed text matches
 - Wrap all attribute values in **single quotes**: `@name='value'`
-- If isInShadowRoot is true, still consider it as part of the visible DOM.
 
 🚫 Avoid:
 - Omitting quotes around attribute values (`@name=value` → ❌ invalid)
@@ -102,6 +101,8 @@ The original locator no longer works:
 Your goal is to suggest a valid, simple, and reliable **XPath** locator that finds the **same element** described by the failed locator, using the structural differences between the old and new view summaries.
 
 --- 
+
+Both summaries list elements the same way: one element per line; `n12` is a reference, never a locator; `[S:a>b]` means inside the shadow roots of hosts a > b; `{'{'}...{'}'}` is visible text; generated tokens are already removed. The previous summary may be an older JSON dump.
 
 🔹 **Previously Working View Summary:**
 {oldSnapshot}

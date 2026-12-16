@@ -128,7 +128,7 @@ public class FindByPrompt : FindStrategy
 
         for (var attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            var summaryJson = snapshotProvider.GetCurrentViewSnapshot();
+            var summaryJson = snapshotProvider.GetLocatorSnapshot();
             var prompt = SemanticKernelService.Kernel
                 .InvokeAsync(nameof(LocatorSkill), nameof(LocatorSkill.BuildLocatorPrompt),
                 new()

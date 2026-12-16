@@ -32,4 +32,5 @@ public class LargeLanguageModelsSettings
     public int LocatorRetryAttempts { get; set; }
     public int ValidationsTimeout { get; set; } = 5;
     public int SleepInterval { get; set; } = 1;
+    public int LocatorSnapshotMaxLines { get; set; } = 1500;
 }
