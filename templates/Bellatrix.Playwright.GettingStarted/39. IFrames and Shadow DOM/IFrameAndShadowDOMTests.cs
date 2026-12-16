@@ -45,17 +45,8 @@ public class IFrameAndShadowDOMTests : NUnit.WebTest
         var iframe = App.Components.CreateByXpath<Frame>("//iframe[contains(@src, 'raw/fancy-tabs-demo.html')]");
         iframe.ScrollToVisible();
 
-        // As you might know, when working with shadowRoot, we can use only CSS locators, which might prove difficult
-        // When we want to find an element relative to another or an element by its inner text.
-        // BELLATRIX offers a solution to this problem.
-
-        // Not going into detail, this works in the following way:
-        // 1. Find the shadow root
-        // 2. Get its inner HTML
-        // 3. Get the element using AngleSharp to navigate inside it with xpath
-        // 4. Get its absolute position in the form of an absolute xpath
-        // 5. Convert the absolute xpath into CSS
-        // 6. Use this CSS locator to find the actual element on the page
+        // Inside a shadow root BELLATRIX supports only CSS locators (XPath is not supported there since 5.0).
+        // Create one ShadowRoot component per nesting level and find the elements in it with CSS.
 
         // Let's test a simply shadow DOM:
         // <div id="tabs">
@@ -65,29 +56,18 @@ public class IFrameAndShadowDOMTests : NUnit.WebTest
         //   <slot id="panelsSlot"></slot>
         // </div>
 
-        var shadowRoot = iframe.CreateByXpath<ShadowRoot>("//fancy-tabs");
+        var shadowRoot = iframe.CreateByCss<ShadowRoot>("fancy-tabs");
 
-        // Absolute xpath: /div[1]/slot
-        // CSS locator: div:nth-child(1)/slot
-        var elementInShadow = shadowRoot.CreateByXpath<Div>("//div[@id='tabs']//slot[@id='tabsSlot']");
+        var elementInShadow = shadowRoot.CreateByCss<Div>("#tabs #tabsSlot");
 
-        // What if we wanted to go back in the DOM?
-        // Absolute xpath: /div[1]
-        // CSS locator: div:nth-child(1)
-        var parentInShadow = elementInShadow.CreateByXpath<Div>("//parent::div");
+        // What if we wanted to go back in the DOM? CSS cannot do that, but an XPath relative to an element
+        // that is already inside the shadow DOM works.
+        var parentInShadow = elementInShadow.CreateByXpath<Div>("./parent::div");
 
-        // The same as elementInShadow...
-        // Absolute xpath: /div[1]/slot
-        // CSS locator: div:nth-child(1)/slot
-        var slot = parentInShadow.CreateByXpath<Div>("//slot");
+        var slot = parentInShadow.CreateByCss<Div>("slot");
 
         Assert.IsTrue(slot.GetAttribute("name").Equals("title"));
 
-        // More complex xpath will also work the same way.
-        // Of course, the test here doesn't make much sense, but it is a showcase of
-        // what you can do with BELLATRIX regarding shadow DOM:
-        // - Use xpath to locate elements inside the shadow DOM
-        // - Go 'back' in the DOM tree (something you cannot achieve with CSS)
-        // - Locate elements by their inner text (something you cannot achieve with CSS)
+        // A ShadowRoot itself accepts CSS locators only; XPath on it throws NotSupportedException.
     }
 }
