@@ -1,4 +1,4 @@
-// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/SnapshotLinesFormatter.cs at 541e93cae232a552837c0dfb289e3f4d50432738. Do not edit here; change the Agent copy and re-copy.
+// Copied from BELLATRIX-Agent src/Bellatrix.Execution/Snapshots/Lines/SnapshotLinesFormatter.cs at bd3bc35b2b27754171540447bbfebf44808d15b4. Do not edit here; change the Agent copy and re-copy.
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -34,6 +34,40 @@ public sealed class SnapshotLinesResult
 
     /// <summary>True when <see cref="SnapshotLinesOptions.MaxLines"/> cut lines off.</summary>
     public bool Truncated { get; init; }
+
+    /// <summary>One entry per line the page produced, in the same order, never capped by <see cref="SnapshotLinesOptions.MaxLines"/>.</summary>
+    public IReadOnlyList<SnapshotLinesEntry> Entries { get; init; } = Array.Empty<SnapshotLinesEntry>();
+}
+
+/// <summary>What one printed line shows, structured, so a query can match the printed fields instead of re-parsing text.</summary>
+public sealed class SnapshotLinesEntry
+{
+    /// <summary>The line's ordinal: <c>n&lt;Ref&gt;</c>, starting at 1.</summary>
+    public int Ref { get; init; }
+
+    /// <summary>Index of the element's record in the list given to <see cref="SnapshotLinesFormatter.Format"/>.</summary>
+    public int RecordIndex { get; init; }
+
+    /// <summary>The printed line, including the <c>n&lt;Ref&gt;</c> prefix.</summary>
+    public string Line { get; init; } = string.Empty;
+
+    /// <summary>Tag name.</summary>
+    public string Tag { get; init; } = string.Empty;
+
+    /// <summary>Enclosing shadow hosts as printed in <c>[S:...]</c>, outermost first: <c>tag#id</c> for a host with a non-generated id, else <c>tag</c>.</summary>
+    public IReadOnlyList<string> HostChain { get; init; } = Array.Empty<string>();
+
+    /// <summary>The printed keys in order (unquoted values); <c>class</c> holds only the printed (non-generated) tokens.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Keys { get; init; } = Array.Empty<KeyValuePair<string, string>>();
+
+    /// <summary>The element's text, collapsed but not cut; empty when the line prints none.</summary>
+    public string Text { get; init; } = string.Empty;
+
+    /// <summary>True for an interactive element (see <see cref="RawElementRecord.IsInteractive"/>).</summary>
+    public bool IsInteractive { get; init; }
+
+    /// <summary>The printed value of a key, or null.</summary>
+    public string? Key(string name) => Keys.FirstOrDefault(k => k.Key == name).Value;
 }
 
 /// <summary>
@@ -67,6 +101,7 @@ public static class SnapshotLinesFormatter
         }
 
         var lines = new List<string>();
+        var entries = new List<SnapshotLinesEntry>();
         for (var i = 0; i < records.Count; i++)
         {
             var record = records[i];
@@ -97,7 +132,19 @@ public static class SnapshotLinesFormatter
                 }
             }
 
-            lines.Add(BuildLine(lines.Count + 1, record, keys, text));
+            var line = BuildLine(lines.Count + 1, record, keys, text);
+            lines.Add(line);
+            entries.Add(new SnapshotLinesEntry
+            {
+                Ref = lines.Count,
+                RecordIndex = i,
+                Line = line,
+                Tag = record.Tag,
+                HostChain = PrintedHostChain(record),
+                Keys = keys.Select(k => new KeyValuePair<string, string>(k.Key, k.Value)).ToArray(),
+                Text = fullText,
+                IsInteractive = record.IsInteractive,
+            });
         }
 
         var emitted = options.MaxLines is { } cap && lines.Count > cap ? lines.GetRange(0, cap) : lines;
@@ -109,6 +156,7 @@ public static class SnapshotLinesFormatter
             TotalLines = lines.Count,
             ApproxTokens = (textOut.Length + 3) / 4,
             Truncated = emitted.Count < lines.Count,
+            Entries = entries,
         };
     }
 
@@ -195,6 +243,25 @@ public static class SnapshotLinesFormatter
         return false;
     }
 
+    /// <summary>
+    /// A host is printed as <c>tag#id</c> when its id is stable (not generated, and free of characters that would make
+    /// the chain ambiguous), else as <c>tag</c>.
+    /// </summary>
+    public static string[] PrintedHostChain(RawElementRecord record)
+    {
+        var printed = new string[record.HostChain.Count];
+        for (var i = 0; i < printed.Length; i++)
+        {
+            var id = record.HostId(i);
+            printed[i] = id is not null && IsPrintableHostId(id) ? record.HostChain[i] + "#" + id : record.HostChain[i];
+        }
+
+        return printed;
+    }
+
+    private static bool IsPrintableHostId(string id)
+        => !VolatilityRules.IsGeneratedId(id) && id.IndexOfAny(new[] { ' ', '\t', '\r', '\n', '>', '#', ']', '[' }) < 0;
+
     private static string? FirstGeneratedClass(RawElementRecord record)
         => ClassTokens(record).FirstOrDefault(VolatilityRules.IsGeneratedClass);
 
@@ -207,7 +274,7 @@ public static class SnapshotLinesFormatter
         line.Append('n').Append(ordinal);
         if (record.HostChain.Count > 0)
         {
-            line.Append(" [S:").Append(string.Join('>', record.HostChain)).Append(']');
+            line.Append(" [S:").Append(string.Join('>', PrintedHostChain(record))).Append(']');
         }
 
         line.Append(' ').Append(record.Tag);
