@@ -1,0 +1,17 @@
+n1 div id=root
+n2 nav class=nav-item
+n3 a data-testid=nav-products href=/products {Products}
+n4 a data-testid=nav-cart href=/cart class=is-active {Cart}
+n5 button data-testid=menu-toggle aria-label="Open menu"
+n6 h1 {Sign in}
+n7 label {Email}
+n8 input data-testid=login-email name=email placeholder=you@example.com type=email
+n9 label {Password}
+n10 input data-testid=login-password name=password type=password
+n11 label for=remember {Remember me}
+n12 input id=remember type=checkbox
+n13 button data-testid=login-submit type=submit class="MuiButton-root btn-primary" {Sign in}
+n14 button data-testid=login-cancel type=button {Cancel}
+n15 section class=panel
+n16 p {Need an account?}
+n17 a href=https://demos.bellatrix.solutions/register?utm_source=snapsh... {Register}

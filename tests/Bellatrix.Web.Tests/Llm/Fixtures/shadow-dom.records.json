@@ -1,0 +1,16 @@
+[
+  {"tag":"body","parent":-1,"visible":true},
+  {"tag":"h1","parent":0,"ownText":"Shadow DOM","visible":true},
+  {"tag":"app-shell","parent":0,"visible":true},
+  {"tag":"header","parent":2,"visible":true,"hostChain":["app-shell"]},
+  {"tag":"button","parent":3,"attrs":{"id":"shell-menu","aria-label":"Main menu"},"ownText":"Menu","textContent":"Menu","visible":true,"hostChain":["app-shell"]},
+  {"tag":"user-card","parent":2,"attrs":{"data-testid":"card-1"},"visible":true,"hostChain":["app-shell"]},
+  {"tag":"input","parent":5,"attrs":{"aria-label":"Search users","placeholder":"Search users","type":"text"},"textContent":"","visible":true,"hostChain":["app-shell","user-card"]},
+  {"tag":"slot","parent":5,"attrs":{"name":"actions"},"visible":true,"hostChain":["app-shell","user-card"]},
+  {"tag":"button","parent":7,"attrs":{"data-testid":"slotted-edit"},"ownText":"Edit (slotted)","textContent":"Edit (slotted)","visible":true,"hostChain":["app-shell"]},
+  {"tag":"button","parent":5,"attrs":{"class":"primary-action"},"ownText":"Save","textContent":"Save","visible":true,"hostChain":["app-shell","user-card"]},
+  {"tag":"slot","parent":2,"visible":true,"hostChain":["app-shell"]},
+  {"tag":"p","parent":10,"attrs":{"class":"light-note"},"ownText":"Light DOM note shown through the default slot","visible":true},
+  {"tag":"closed-widget","parent":0,"visible":true},
+  {"tag":"button","parent":0,"attrs":{"id":"after-shadow"},"ownText":"After the shadow roots","textContent":"After the shadow roots","visible":true}
+]
