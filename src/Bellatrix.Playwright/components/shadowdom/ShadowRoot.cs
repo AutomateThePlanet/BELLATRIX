@@ -12,11 +12,18 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using Bellatrix.Playwright.Components.ShadowDom;
 using Bellatrix.Playwright.Contracts;
 
 namespace Bellatrix.Playwright.Components;
 public class ShadowRoot : Component, IComponentInnerHtml
 {
-    public string InnerHtml => ShadowDomService.GetShadowHtml(this);
+    public string InnerHtml => WrappedElement.Evaluate<string>("element => element.shadowRoot ? element.shadowRoot.innerHTML : null");
+
+    internal static void EnsureFindStrategyIsSupported(FindStrategy by)
+    {
+        if (by is FindXpathStrategy)
+        {
+            throw new NotSupportedException("XPath is not supported inside a shadow root since BELLATRIX 5.0. Use CSS (CreateByCss, CreateById, CreateByClass, ...) or a role/aria-label based CSS selector.");
+        }
+    }
 }

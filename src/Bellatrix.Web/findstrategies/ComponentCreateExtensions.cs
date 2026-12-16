@@ -60,44 +60,44 @@ public static class ComponentCreateExtensions
         where TComponent : Component => element.Create<TComponent, FindAttributeContainingStrategy>(Find.By.AttributeContaining(attributeName, value), shouldCacheElement);
 
     public static ComponentsList<TComponent> CreateAllByIdEndingWith<TComponent>(this Component element, string idEnding, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindIdEndingWithStrategy(idEnding), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindIdEndingWithStrategy>(new FindIdEndingWithStrategy(idEnding), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByTag<TComponent>(this Component element, string tag, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindTagStrategy(tag), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindTagStrategy>(new FindTagStrategy(tag), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllById<TComponent>(this Component element, string id, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindIdStrategy(id), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindIdStrategy>(new FindIdStrategy(id), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByIdContaining<TComponent>(this Component element, string idContaining, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindIdContainingStrategy(idContaining), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindIdContainingStrategy>(new FindIdContainingStrategy(idContaining), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByValueContaining<TComponent>(this Component element, string valueEnding, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindValueContainingStrategy(valueEnding), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindValueContainingStrategy>(new FindValueContainingStrategy(valueEnding), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByXpath<TComponent>(this Component element, string xpath, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindXpathStrategy(xpath), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindXpathStrategy>(new FindXpathStrategy(xpath), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByLinkText<TComponent>(this Component element, string linkText, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindLinkTextStrategy(linkText), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindLinkTextStrategy>(new FindLinkTextStrategy(linkText), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByLinkTextContaining<TComponent>(this Component element, string linkTextContaining, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindLinkTextContainsStrategy(linkTextContaining), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindLinkTextContainsStrategy>(new FindLinkTextContainsStrategy(linkTextContaining), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByClass<TComponent>(this Component element, string cssClass, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindClassStrategy(cssClass), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindClassStrategy>(new FindClassStrategy(cssClass), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByCss<TComponent>(this Component element, string cssClass, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindCssStrategy(cssClass), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindCssStrategy>(new FindCssStrategy(cssClass), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByClassContaining<TComponent>(this Component element, string cssClassContaining, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindClassContainingStrategy(cssClassContaining), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindClassContainingStrategy>(new FindClassContainingStrategy(cssClassContaining), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByInnerTextContaining<TComponent>(this Component element, string innerText, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindInnerTextContainsStrategy(innerText), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindInnerTextContainsStrategy>(new FindInnerTextContainsStrategy(innerText), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByNameEndingWith<TComponent>(this Component element, string name, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindNameEndingWithStrategy(name), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindNameEndingWithStrategy>(new FindNameEndingWithStrategy(name), shouldCacheFoundElements);
 
     public static ComponentsList<TComponent> CreateAllByAttributesContaining<TComponent>(this Component element, string attributeName, string value, bool shouldCacheFoundElements = false)
-        where TComponent : Component => new ComponentsList<TComponent>(new FindAttributeContainingStrategy(attributeName, value), element, shouldCacheFoundElements);
+        where TComponent : Component => element.CreateAll<TComponent, FindAttributeContainingStrategy>(new FindAttributeContainingStrategy(attributeName, value), shouldCacheFoundElements);
 }

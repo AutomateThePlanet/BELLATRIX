@@ -28,7 +28,6 @@ using Bellatrix.CognitiveServices.services;
 using Bellatrix.CognitiveServices;
 using Bellatrix.Playwright.SyncPlaywright.Element;
 using Bellatrix.Playwright.Components;
-using Bellatrix.Playwright.Components.ShadowDom;
 using Bellatrix.LLM;
 using Bellatrix.LLM.Settings;
 
@@ -194,24 +193,9 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     {
         CreatingComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
-        dynamic element;
+        EnsureFindStrategyIsSupported(by);
 
-        if (InShadowContext)
-        {
-            if (this is ShadowRoot)
-            {
-                element = ShadowDomService.CreateFromShadowRoot(this as ShadowRoot, by, newElementType);
-            }
-            else
-            {
-                element = ShadowDomService.CreateInShadowContext(this, by, newElementType);
-            }
-        }
-        else
-        {
-            element = ComponentRepository.CreateComponentWithParent(by, this, newElementType);
-        }
-
+        dynamic element = ComponentRepository.CreateComponentWithParent(by, this, newElementType);
 
         CreatedComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
@@ -224,22 +208,9 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     {
         CreatingComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
-        TComponent component;
+        EnsureFindStrategyIsSupported(by);
 
-        if (InShadowContext)
-        {
-            if (this is ShadowRoot)
-            {
-                component = ShadowDomService.CreateFromShadowRoot<TComponent, TBy>(this as ShadowRoot, by, shouldCacheElement);
-            }
-            else
-            {
-                component = ShadowDomService.CreateInShadowContext<TComponent, TBy>(this, by, shouldCacheElement);
-            }
-        } else
-        {
-            component = ComponentRepository.CreateComponentWithParent<TComponent>(by, this);
-        }
+        var component = ComponentRepository.CreateComponentWithParent<TComponent>(by, this);
 
         CreatedComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
@@ -252,42 +223,21 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     {
         CreatingComponents?.Invoke(this, new ComponentActionEventArgs(this));
 
-        var elementsCollection = new ComponentsList<TComponent>(by, this);
+        EnsureFindStrategyIsSupported(by);
 
-        if (InShadowContext)
-        {
-            if (this is ShadowRoot)
-            {
-                elementsCollection = ShadowDomService.CreateAllFromShadowRoot<TComponent, TBy>(this as ShadowRoot, by, false);
-            }
-            else
-            {
-                elementsCollection = ShadowDomService.CreateAllInShadowContext<TComponent, TBy>(this, by, false);
-            }
-        }
+        var elementsCollection = new ComponentsList<TComponent>(by, this);
 
         CreatedComponents?.Invoke(this, new ComponentActionEventArgs(this));
 
         return elementsCollection;
     }
 
-    private bool InShadowContext
+    // XPath does not pierce shadow roots in Playwright (see ShadowRoot.EnsureFindStrategyIsSupported).
+    private void EnsureFindStrategyIsSupported(FindStrategy by)
     {
-        get
+        if (this is ShadowRoot)
         {
-            var component = this;
-
-            while (component != null)
-            {
-                if (component is ShadowRoot)
-                {
-                    return true;
-                }
-
-                component = component.ParentComponent;
-            }
-
-            return false;
+            ShadowRoot.EnsureFindStrategyIsSupported(by);
         }
     }
 

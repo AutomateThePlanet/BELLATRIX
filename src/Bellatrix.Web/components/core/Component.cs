@@ -26,7 +26,6 @@ using Bellatrix.CognitiveServices.services;
 using Bellatrix.LLM;
 using Bellatrix.LLM.Settings;
 using Bellatrix.Plugins.Screenshots;
-using Bellatrix.Web.Components.ShadowDom;
 using Bellatrix.Web.Contracts;
 using Bellatrix.Web.Events;
 using Bellatrix.Web.Untils;
@@ -151,23 +150,9 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     {
         CreatingComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
-        dynamic component;
+        EnsureFindStrategyIsSupported(by);
 
-        if (InShadowContext)
-        {
-            if (GetType() == typeof(Components.ShadowRoot))
-            {
-                component = ShadowDomService.CreateFromShadowRoot(this as Components.ShadowRoot, by, newElementType);
-            }
-            else
-            {
-                component = ShadowDomService.CreateInShadowContext(this, by, newElementType);
-            }
-        }
-        else
-        {
-            component = new ComponentRepository().CreateComponentWithParent(by, this, newElementType, false);
-        }
+        dynamic component = new ComponentRepository().CreateComponentWithParent(by, this, newElementType, false);
 
         CreatedComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
@@ -180,77 +165,36 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     {
         CreatingComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
-        TComponent component;
+        EnsureFindStrategyIsSupported(by);
 
-        if (InShadowContext)
-        {
-            if (GetType() == typeof(Components.ShadowRoot))
-            {
-                component = ShadowDomService.CreateFromShadowRoot<TComponent, TBy>(this as Components.ShadowRoot, by);
-            }
-            else
-            {
-                component = ShadowDomService.CreateInShadowContext<TComponent, TBy>(this, by);
-            }
-        }
-        else
-        {
-            component = new ComponentRepository().CreateComponentWithParent<TComponent>(by, this, null, 0, shouldCacheElement);
-        }
+        var component = new ComponentRepository().CreateComponentWithParent<TComponent>(by, this, null, 0, shouldCacheElement);
 
         CreatedComponent?.Invoke(this, new ComponentActionEventArgs(this));
 
         return component;
     }
 
-    public ComponentsList<TComponent> CreateAll<TComponent, TBy>(TBy by)
+    public ComponentsList<TComponent> CreateAll<TComponent, TBy>(TBy by, bool shouldCacheFoundElements = false)
         where TBy : FindStrategy
         where TComponent : Component
     {
         CreatingComponents?.Invoke(this, new ComponentActionEventArgs(this));
 
-        var elementRepository = new ComponentRepository();
+        EnsureFindStrategyIsSupported(by);
 
-        ComponentsList<TComponent> elementsCollection;
-
-        if (InShadowContext)
-        {
-            if (GetType() == typeof(Components.ShadowRoot))
-            {
-                elementsCollection = ShadowDomService.CreateAllFromShadowRoot<TComponent, TBy>(this as Components.ShadowRoot, by, false);
-            }
-            else
-            {
-                elementsCollection = ShadowDomService.CreateAllInShadowContext<TComponent, TBy>(this, by, false);
-            }
-        }
-        else
-        {
-            elementsCollection = new ComponentsList<TComponent>(by, this, ShouldCacheElement);
-        }
+        var elementsCollection = new ComponentsList<TComponent>(by, this, shouldCacheFoundElements);
 
         CreatedComponents?.Invoke(this, new ComponentActionEventArgs(this));
 
         return elementsCollection;
     }
 
-    private bool InShadowContext
+    // A Selenium shadow root only searches with a subset of the By strategies (see ShadowRoot.EnsureFindStrategyIsSupported).
+    private void EnsureFindStrategyIsSupported(FindStrategy by)
     {
-        get
+        if (this is Components.ShadowRoot)
         {
-            var component = this;
-
-            while (component != null)
-            {
-                if (component.GetType() == typeof(Components.ShadowRoot))
-                {
-                    return true;
-                }
-
-                component = component.ParentComponent;
-            }
-
-            return false;
+            Components.ShadowRoot.EnsureFindStrategyIsSupported(by);
         }
     }
 
