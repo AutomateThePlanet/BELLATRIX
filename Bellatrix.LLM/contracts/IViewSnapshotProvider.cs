@@ -24,4 +24,10 @@ public interface IViewSnapshotProvider
     /// </summary>
     /// <returns>JSON string summarizing the current view.</returns>
     string GetCurrentViewSnapshot();
+
+    /// <summary>
+    /// Returns the observation used to generate and heal locators (FindByPrompt, self-healing).
+    /// Defaults to <see cref="GetCurrentViewSnapshot"/>; providers with a compact locator-oriented format override it.
+    /// </summary>
+    string GetLocatorSnapshot() => GetCurrentViewSnapshot();
 }

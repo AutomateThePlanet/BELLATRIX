@@ -25,6 +25,8 @@ using OpenQA.Selenium.IE;
 using OpenQA.Selenium.Edge;
 using OpenQA.Selenium.Safari;
 using Bellatrix.LLM;
+using Bellatrix.LLM.Settings;
+using Bellatrix.LLM.Snapshots.Lines;
 
 namespace Bellatrix.Web;
 
@@ -361,5 +363,23 @@ public class BrowserService : WebService, IViewSnapshotProvider
     })(document.body));
     ";
         return InvokeScript(script);
+    }
+
+    // <summary>
+    // Returns the "lines v1" snapshot used to generate and heal locators: one element per line, generated tokens removed, no state.
+    // Falls back to GetCurrentViewSnapshot() when the collector returns no elements.
+    // </summary>
+    public string GetLocatorSnapshot()
+    {
+        var records = RawElementRecord.ParseArray(InvokeScript(SnapshotLinesCollector.Script));
+        if (records.Count == 0)
+        {
+            Logger.LogWarning("The locator snapshot collector returned no elements. Falling back to the current view snapshot.");
+            return GetCurrentViewSnapshot();
+        }
+
+        var maxLines = ConfigurationService.GetSection<LargeLanguageModelsSettings>()?.LocatorSnapshotMaxLines ?? 1500;
+        var result = SnapshotLinesFormatter.Format(records, new SnapshotLinesOptions { MaxLines = maxLines > 0 ? maxLines : 1500 });
+        return result.Truncated ? $"{result.Text}\n... truncated: {result.Lines.Count} of {result.TotalLines} lines" : result.Text;
     }
 }

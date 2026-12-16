@@ -1,0 +1,9 @@
+n1 h1 {Shadow DOM}
+n2 [S:app-shell] button id=shell-menu aria-label="Main menu" {Menu}
+n3 [S:app-shell] user-card data-testid=card-1
+n4 [S:app-shell>user-card] input aria-label="Search users" placeholder="Search users" type=text
+n5 [S:app-shell>user-card] slot name=actions
+n6 [S:app-shell] button data-testid=slotted-edit {Edit (slotted)}
+n7 [S:app-shell>user-card] button class=primary-action {Save}
+n8 p class=light-note {Light DOM note shown through the default slot}
+n9 button id=after-shadow {After the shadow roots}

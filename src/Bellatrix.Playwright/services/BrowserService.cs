@@ -13,6 +13,8 @@
 // <site>https://bellatrix.solutions/</site>
 
 using Bellatrix.LLM;
+using Bellatrix.LLM.Settings;
+using Bellatrix.LLM.Snapshots.Lines;
 using Bellatrix.Playwright.Enums;
 using Bellatrix.Playwright.Services.Browser;
 using Bellatrix.Playwright.Settings;
@@ -378,6 +380,24 @@ JSON.stringify((function deepScan(root) {
 ";
         var javaScriptService = new JavaScriptService(WrappedBrowser);
         return javaScriptService.Execute<string>(script);
+    }
+
+    // <summary>
+    // Returns the "lines v1" snapshot used to generate and heal locators: one element per line, generated tokens removed, no state.
+    // Falls back to GetCurrentViewSnapshot() when the collector returns no elements.
+    // </summary>
+    public string GetLocatorSnapshot()
+    {
+        var records = RawElementRecord.ParseArray(new JavaScriptService(WrappedBrowser).Execute<string>("(function(){\n" + SnapshotLinesCollector.Script + "\n})()"));
+        if (records.Count == 0)
+        {
+            Logger.LogWarning("The locator snapshot collector returned no elements. Falling back to the current view snapshot.");
+            return GetCurrentViewSnapshot();
+        }
+
+        var maxLines = ConfigurationService.GetSection<LargeLanguageModelsSettings>()?.LocatorSnapshotMaxLines ?? 1500;
+        var result = SnapshotLinesFormatter.Format(records, new SnapshotLinesOptions { MaxLines = maxLines > 0 ? maxLines : 1500 });
+        return result.Truncated ? $"{result.Text}\n... truncated: {result.Lines.Count} of {result.TotalLines} lines" : result.Text;
     }
 
     private string InvokeScript(string scriptToInvoke)

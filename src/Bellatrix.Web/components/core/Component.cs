@@ -393,7 +393,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
 
             if (_llmSettings != null && _llmSettings.EnableSelfHealing)
             {
-                var summary = _viewSnapshotProvider.GetCurrentViewSnapshot();
+                var summary = _viewSnapshotProvider.GetLocatorSnapshot();
                 LocatorSelfHealingService.SaveWorkingLocator(By.ToString(), summary, WrappedDriver.Url);
             }
 
@@ -421,7 +421,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
 
             Logger.LogWarning($"⚠️ Element not found with locator: {By}. Attempting self-heal...");
 
-            var currentSummary = _viewSnapshotProvider.GetCurrentViewSnapshot();
+            var currentSummary = _viewSnapshotProvider.GetLocatorSnapshot();
             var healedXpath = LocatorSelfHealingService.TryHeal(By.ToString(), currentSummary, WrappedDriver.Url);
             if (!string.IsNullOrEmpty(healedXpath))
             {

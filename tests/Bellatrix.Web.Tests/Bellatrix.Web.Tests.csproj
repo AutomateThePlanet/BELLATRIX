@@ -50,6 +50,9 @@
     <None Update="testFrameworkSettings.$(Configuration).json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Llm\Fixtures\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestPages\Grid\Grid.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

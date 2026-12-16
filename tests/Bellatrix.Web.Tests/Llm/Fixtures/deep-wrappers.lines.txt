@@ -1,0 +1,9 @@
+n1 h2 {Checkout}
+n2 p {Your order ships in two days.}
+n3 div class=card
+n4 span {Order total}
+n5 strong {$1,299.00}
+n6 p {A deliberately long paragraph with irregular whitespace that keeps going until i...}
+n7 a href=/help {Need help?}
+n8 button data-testid=pay {Pay now}
+n9 button data-testid=shout {Sign in}
