@@ -49,4 +49,5 @@ public class TestPagesSettings
     public string TablePage { get; set; }
     public string LayoutPricingPage { get; set; }
     public string ShadowDOMPage { get; set; }
+    public string ShadowDOMNestedPage { get; set; }
 }

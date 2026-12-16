@@ -12,8 +12,9 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
+using System;
+using System.Linq;
 using Bellatrix.Web.Components;
-using Bellatrix.Web.Tests.Controls.Table;
 using Microsoft.TeamFoundation.Common;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -32,6 +33,7 @@ public class ShadowDomTests : MSTest.WebTest
     }
 
     [TestMethod]
+    [TestCategory(Categories.CI)]
     public void CreatingShadowRootComponent()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("basicShadowHost");
@@ -40,6 +42,7 @@ public class ShadowDomTests : MSTest.WebTest
     }
 
     [TestMethod]
+    [TestCategory(Categories.CI)]
     public void FindingElementWithCss_Basic()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("basicShadowHost");
@@ -51,62 +54,58 @@ public class ShadowDomTests : MSTest.WebTest
     }
 
     [TestMethod]
-    public void FindingElementWithXpath_Basic()
+    [TestCategory(Categories.CI)]
+    public void CreateByXpath_OnShadowRoot_ThrowsNotSupported()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("basicShadowHost");
-        var select = shadowRoot.CreateByXpath<Select>(".//select[@name='select']");
 
-        select.SelectByText("Is");
-
-        Assert.AreEqual("Is", select.GetSelected().InnerText);
+        Assert.ThrowsExactly<NotSupportedException>(() => shadowRoot.CreateByXpath<Select>(".//select[@name='select']"));
     }
 
     [TestMethod]
-    public void DirectlyFindingElementInNestedShadowRoot_WithXpath()
+    [TestCategory(Categories.CI)]
+    public void CreateAllByXpath_OnShadowRoot_ThrowsNotSupported()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("complexShadowHost");
 
-        var firstEditAnchor = shadowRoot.CreateByXpath<Anchor>(".//a[@href='#edit']");
-        Assert.AreEqual("edit", firstEditAnchor.InnerText);
+        Assert.ThrowsExactly<NotSupportedException>(() => shadowRoot.CreateAllByXpath<Anchor>(".//a[@href='#edit']"));
     }
 
     [TestMethod]
+    [TestCategory(Categories.CI)]
     public void DirectlyFindingElementInNestedShadowRoot_WithCss()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("complexShadowHost");
+        var firstActionsRoot = shadowRoot.CreateByCss<ShadowRoot>("tbody tr:first-child td:last-child > div");
 
-        var firstEditAnchor = shadowRoot.CreateByCss<Anchor>("[href='#edit']");
+        var firstEditAnchor = firstActionsRoot.CreateByCss<Anchor>("[href='#edit']");
         Assert.AreEqual("edit", firstEditAnchor.InnerText);
     }
 
     [TestMethod]
-    public void FindingElementByAnotherElementInNestedShadowRoot_WithXpath()
+    [TestCategory(Categories.CI)]
+    public void FindingElementWithXpathFromElementInsideShadowRoot_UsesNativeSearch()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("complexShadowHost");
 
-        var table = shadowRoot.CreateByXpath<Grid>(".//table[@id='shadowTable']")
-            .SetModelColumns<TableData>()
-            .SetColumn("Action");
+        var table = shadowRoot.CreateByCss<Grid>("[id='shadowTable']");
+        var firstHeader = table.CreateByXpath<Span>(".//thead//th[1]/span");
 
-        var row = table.GetFirstOrDefaultRow<GridCell>(cell => cell.InnerText.Equals("jsmith@gmail.com"));
-
-        var edit = table.GetColumn("Action")[row.Index].CreateByXpath<Anchor>(".//a[@href='#edit']");
-
-        Assert.AreEqual("edit", edit.InnerText);
+        Assert.AreEqual("Last Name", firstHeader.InnerText);
     }
 
     [TestMethod]
+    [TestCategory(Categories.CI)]
     public void FindingElementByAnotherElementInNestedShadowRoot_WithCss()
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("complexShadowHost");
 
-        var table = shadowRoot.CreateByCss<Grid>("[id='shadowTable']")
-            .SetModelColumns<TableData>()
-            .SetColumn("Action");
+        var table = shadowRoot.CreateByCss<Grid>("[id='shadowTable']");
 
-        var row = table.GetFirstOrDefaultRow<GridCell>(cell => cell.InnerText.Equals("jsmith@gmail.com"));
+        var row = table.CreateAllByCss<GridRow>("tbody tr").First(r => r.InnerHtml.Contains("jsmith@gmail.com"));
 
-        var edit = table.GetColumn("Action")[row.Index].CreateByCss<Anchor>("[href='#edit']");
+        var actionsRoot = row.CreateByCss<ShadowRoot>("td:last-child > div");
+        var edit = actionsRoot.CreateByCss<Anchor>("[href='#edit']");
         Assert.AreEqual("edit", edit.InnerText);
     }
 }

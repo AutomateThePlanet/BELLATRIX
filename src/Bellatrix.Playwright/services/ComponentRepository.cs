@@ -14,7 +14,6 @@
 
 using Bellatrix.Core.Utilities;
 using Bellatrix.Playwright.Components;
-using Bellatrix.Playwright.Components.ShadowDom;
 using Bellatrix.Playwright.Locators;
 using Bellatrix.Playwright.Services.Browser;
 using Bellatrix.Playwright.SyncPlaywright.Element;

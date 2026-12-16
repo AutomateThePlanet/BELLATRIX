@@ -257,6 +257,7 @@
     "tablePage": "TestPages\\Table\\table.html",
     "layoutPricingPage": "TestPages\\Layout\\pricing.html",
     "gridPage": "TestPages\\Grid\\grid.html",
-    "shadowDOMPage": "TestPages\\ShadowDOM\\shadowdom.html"
+    "shadowDOMPage": "TestPages\\ShadowDOM\\shadowdom.html",
+    "shadowDOMNestedPage": "TestPages\\ShadowDOM\\shadowdom-nested.html"
   }
 }
