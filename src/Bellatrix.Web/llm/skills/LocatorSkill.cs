@@ -53,11 +53,9 @@ Your task is to generate a valid, simple, and reliable **XPath selector** for lo
 
 ✅ Always:
 - Use **lowercase tag names**
-- Prefer direct, short expressions using:
-  - `@id`, `@name`, `@placeholder`, `@aria-label`, `@type`
+- Prefer stable attributes in this order: `@data-testid` / `@data-test` / `@data-qa`, then static `@id`, `@name`, `@aria-label` (or role + accessible name), `@placeholder`, `@type`, then `normalize-space()` text for interactive elements, structural paths last
 - Use `contains(...)` and `normalize-space(...)` for partial or trimmed text matches
 - Wrap all attribute values in **single quotes**: `@name='value'`
-- Prefer `contains(@class,'xyz')` for class attributes
 - If isInShadowRoot is true, still consider it as part of the visible DOM.
 
 🚫 Avoid:
@@ -67,6 +65,8 @@ Your task is to generate a valid, simple, and reliable **XPath selector** for lo
 - Overly deep or complex paths that are fragile to layout changes
 - Using `label` unless explicitly listed in the visible elements
 - Ignoring elements just because they're inside a shadow root.
+- Never use generated or hashed class or id tokens (CSS-module hashes such as Name_x__a1b2c3 or name--a1b2c3, css-xxxx, sc-xxxx, _ngcontent-*, _nghost-*, data-v-*, React ids like :r0:, ids ending in long numbers or hex). They change on every build. Use a class only if it is a readable, hand-written name.
+- Do not use positional predicates ([1], position(), last()) unless nothing else identifies the element. Do not key on state (value, checked, disabled, selected).
 
 If multiple correct selectors are possible, choose the **simplest, most direct, and reliable one**.
 
@@ -77,7 +77,7 @@ Only return a single, valid XPath string.
 
 Examples:
 - //input[@placeholder='Search']
-- //button[contains(@class,'add-to-cart') and normalize-space()='Add to cart']
+- //button[@data-testid='add-to-cart']
 
 Do not include:
 - Explanations
@@ -115,14 +115,15 @@ Your goal is to suggest a valid, simple, and reliable **XPath** locator that fin
 
 ✅ Always:
 - Use lowercase tag names
-- Prefer short, robust expressions like:
-  - `@id`, `@name`, `@placeholder`, `@aria-label`, `@type`
+- Prefer stable attributes in this order: `@data-testid` / `@data-test` / `@data-qa`, then static `@id`, `@name`, `@aria-label` (or role + accessible name), `@placeholder`, `@type`, then `normalize-space()` text for interactive elements, structural paths last
 - Use `contains(...)` or `normalize-space(...)` for partial matches
 - Wrap attribute values in **single quotes**: `@name='value'`
 
 🚫 Avoid:
 - XPath axes like `following::`, `ancestor::`, etc. unless required
 - `concat()`, `translate()`, or very deep/nested XPaths
+- Never use generated or hashed class or id tokens (CSS-module hashes such as Name_x__a1b2c3 or name--a1b2c3, css-xxxx, sc-xxxx, _ngcontent-*, _nghost-*, data-v-*, React ids like :r0:, ids ending in long numbers or hex). They change on every build. Use a class only if it is a readable, hand-written name.
+- Do not use positional predicates ([1], position(), last()) unless nothing else identifies the element. Do not key on state (value, checked, disabled, selected).
 
 --- 
 
@@ -131,7 +132,7 @@ Return ONLY a single, valid XPath selector.
 
 Examples:
 - //input[@name='email']
-- //button[contains(@class,'submit') and normalize-space()='Send']
+- //button[@type='submit' and normalize-space()='Send']
 
 ❌ Do not include:
 - Explanations
