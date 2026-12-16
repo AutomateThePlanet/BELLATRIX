@@ -62,6 +62,12 @@
     <None Update="TestPages\ShadowDOM\shadowdom.js">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="TestPages\ShadowDOM\shadowdom-nested.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="TestPages\ShadowDOM\shadowdom-nested.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="TestPages\Table\table.css">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
