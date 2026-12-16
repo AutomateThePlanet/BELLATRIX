@@ -12,7 +12,7 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using AutoMapper;
+using Mapster;
 using Bellatrix.Playwright.Services.Browser;
 using Bellatrix.Playwright.Services;
 
@@ -20,6 +20,9 @@ namespace Bellatrix.Playwright;
 
 public class CookiesService : WebService
 {
+    // Mapster does not convert DateTime to the Unix-seconds float that Playwright expects for Expires.
+    private static readonly TypeAdapterConfig NetCookieConfig = CreateNetCookieConfig();
+
     public CookiesService(WrappedBrowser wrappedBrowser)
         : base(wrappedBrowser)
     {
@@ -34,9 +37,7 @@ public class CookiesService : WebService
 
     public void AddCookie(System.Net.Cookie cookieToAdd)
     {
-        var config = ServicesCollection.Current.Resolve<MapperConfiguration>();
-        var mapper = config.CreateMapper();
-        Cookie cookie = mapper.Map<Cookie>(cookieToAdd);
+        Cookie cookie = cookieToAdd.Adapt<Cookie>(NetCookieConfig);
 
         AddCookie(cookie);
     }
@@ -58,14 +59,10 @@ public class CookiesService : WebService
 
         Cookie[] updatedCookies = new Cookie[cookies.Count];
 
-        var config = ServicesCollection.Current.Resolve<MapperConfiguration>();
-        var mapper = config.CreateMapper();
-
         for (int i = 0; i < updatedCookies.Length; i++)
         {
-            updatedCookies[i] = mapper.Map<Cookie>(cookies.ElementAt(i));
+            updatedCookies[i] = cookies.ElementAt(i).Adapt<Cookie>();
         }
-
 
         CurrentContext.AddCookies(updatedCookies);
     }
@@ -79,5 +76,13 @@ public class CookiesService : WebService
     {
         var cookies = GetAllCookies();
         return cookies.First(x => x.Name.Equals(cookieName)).Value;
+    }
+
+    private static TypeAdapterConfig CreateNetCookieConfig()
+    {
+        var config = new TypeAdapterConfig();
+        config.NewConfig<System.Net.Cookie, Cookie>()
+            .Map(dest => dest.Expires, src => src.Expires == DateTime.MinValue ? -1f : (float)new DateTimeOffset(src.Expires.ToUniversalTime()).ToUnixTimeSeconds());
+        return config;
     }
 }
