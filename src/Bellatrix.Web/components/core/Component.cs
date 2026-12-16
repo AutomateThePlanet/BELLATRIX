@@ -73,6 +73,8 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     public static event EventHandler<ComponentActionEventArgs> CreatingComponents;
     public static event EventHandler<ComponentActionEventArgs> CreatedComponents;
     public static event EventHandler<NativeElementActionEventArgs> ReturningWrappedElement;
+    public static event EventHandler<ElementResolvedEventArgs> ElementResolved;
+    public static event EventHandler<ElementResolveFailedEventArgs> ElementResolveFailed;
 
     public IWebDriver WrappedDriver { get; }
 
@@ -334,6 +336,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
             }
 
             _wrappedElement = nativeElementFinderService.FindAll(By).ElementAt(ElementIndex);
+            ElementResolved?.Invoke(this, new ElementResolvedEventArgs(this, _wrappedElement));
 
             if (_llmSettings != null && _llmSettings.EnableSelfHealing)
             {
@@ -358,6 +361,16 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
         }
         catch (Exception ex)
         {
+            var resolveFailedArgs = new ElementResolveFailedEventArgs(this, ex);
+            ElementResolveFailed?.Invoke(this, resolveFailedArgs);
+            if (resolveFailedArgs.ResolvedElement != null)
+            {
+                _wrappedElement = resolveFailedArgs.ResolvedElement;
+                ElementResolved?.Invoke(this, new ElementResolvedEventArgs(this, _wrappedElement));
+                _untils.Clear();
+                return _wrappedElement;
+            }
+
             if (_llmSettings == null || !_llmSettings.EnableSelfHealing)
             {
                 throw new TimeoutException($"\n\nThe element: \n Name: '{ComponentName}', \n Locator: '{LocatorType.Name} = {LocatorValue}', \n Type: '{ComponentType.Name}' \nWas not found or failed condition.\n\n", ex);
