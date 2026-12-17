@@ -12,7 +12,6 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using Microsoft.VisualStudio.Services.WebApi;
 using System.Diagnostics;
 
 namespace Bellatrix.Playwright.SyncPlaywright;
@@ -42,11 +41,11 @@ public class Dialog
 
     public void Accept(string promptText = null)
     {
-        WrappedDialog.AcceptAsync(promptText).SyncResult();
+        WrappedDialog.AcceptAsync(promptText).ConfigureAwait(false).GetAwaiter().GetResult();
     }
 
     public void Dismiss()
     {
-        WrappedDialog.DismissAsync().SyncResult();
+        WrappedDialog.DismissAsync().ConfigureAwait(false).GetAwaiter().GetResult();
     }
 }

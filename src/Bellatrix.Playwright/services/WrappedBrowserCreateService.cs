@@ -18,7 +18,6 @@ using Bellatrix.Playwright.Services.Browser;
 using Bellatrix.Playwright.Settings.Extensions;
 using Bellatrix.Playwright.Settings;
 using Bellatrix.Settings;
-using Microsoft.VisualStudio.Services.WebApi;
 using Newtonsoft.Json;
 using System.Drawing;
 using System.Net;

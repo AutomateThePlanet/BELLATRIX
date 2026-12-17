@@ -12,7 +12,6 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using Microsoft.VisualStudio.Services.WebApi;
 
 namespace Bellatrix.Playwright.SyncPlaywright;
 
@@ -27,26 +26,26 @@ public class Keyboard
 
     public void Down(string key)
     {
-        WrappedKeyboard.DownAsync(key).SyncResult();
+        WrappedKeyboard.DownAsync(key).ConfigureAwait(false).GetAwaiter().GetResult();
     }
 
     public void InsertText(string text)
     {
-        WrappedKeyboard.InsertTextAsync(text).SyncResult();
+        WrappedKeyboard.InsertTextAsync(text).ConfigureAwait(false).GetAwaiter().GetResult();
     }
 
     public void Press(string key, KeyboardPressOptions options = null)
     {
-        WrappedKeyboard.PressAsync(key, options).SyncResult();
+        WrappedKeyboard.PressAsync(key, options).ConfigureAwait(false).GetAwaiter().GetResult();
     }
 
     public void Type(string text, KeyboardTypeOptions options = null)
     {
-        WrappedKeyboard.TypeAsync(text, options).SyncResult();
+        WrappedKeyboard.TypeAsync(text, options).ConfigureAwait(false).GetAwaiter().GetResult();
     }
 
     public void Up(string key)
     {
-        WrappedKeyboard.UpAsync(key).SyncResult();
+        WrappedKeyboard.UpAsync(key).ConfigureAwait(false).GetAwaiter().GetResult();
     }
 }
