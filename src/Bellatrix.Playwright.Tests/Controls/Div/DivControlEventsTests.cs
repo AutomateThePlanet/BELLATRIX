@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Div Control")]
 [AllureFeature("ControlEvents")]
-public class DivControlEventsTests : MSTest.WebTest
+public class DivControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().DivPage);
 

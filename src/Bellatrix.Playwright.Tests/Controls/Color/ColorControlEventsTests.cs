@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Color Control")]
 [AllureFeature("ControlEvents")]
-public class ColorControlEventsTests : MSTest.WebTest
+public class ColorControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().ColorPage);
 

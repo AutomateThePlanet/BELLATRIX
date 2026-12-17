@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Time Control")]
 [AllureFeature("ControlEvents")]
-public class TimeControlEventsTests : MSTest.WebTest
+public class TimeControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().TimePage);
 

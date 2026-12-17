@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Date Control")]
 [AllureFeature("ControlEvents")]
-public class DateControlEventsTests : MSTest.WebTest
+public class DateControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().DatePage);
 
