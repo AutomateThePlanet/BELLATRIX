@@ -43,19 +43,15 @@ public abstract class WebTest : MSTestBaseTest
                 ScreenshotsPluginConfiguration.AddMSTest();
                 DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
-                BugReportingPlugin.Add();
                 WebPluginsConfiguration.AddBrowserLifecycle();
                 WebPluginsConfiguration.AddLogExecutionLifecycle();
                 WebPluginsConfiguration.AddControlDataHandlers();
                 WebPluginsConfiguration.AddValidateExtensionsBddLogging();
                 WebPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
-                WebPluginsConfiguration.AddValidateExtensionsBugReporting();
                 WebPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
                 WebPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
-                WebPluginsConfiguration.AddLayoutAssertionExtensionsBugReporting();
                 WebPluginsConfiguration.AddElementsBddLogging();
                 WebPluginsConfiguration.AddDynamicTestCases();
-                WebPluginsConfiguration.AddBugReporting();
                 WebPluginsConfiguration.AddHighlightComponents();
                 WebPluginsConfiguration.AddMSTestGoogleLighthouse();
                 WebPluginsConfiguration.AddJavaScriptErrorsPlugin();
@@ -63,7 +59,6 @@ public abstract class WebTest : MSTestBaseTest
 
                 APIPluginsConfiguration.AddAssertExtensionsBddLogging();
                 APIPluginsConfiguration.AddApiAssertExtensionsDynamicTestCases();
-                APIPluginsConfiguration.AddAssertExtensionsBugReporting();
                 APIPluginsConfiguration.AddApiAuthenticationStrategies();
                 APIPluginsConfiguration.AddRetryFailedRequests();
                 APIPluginsConfiguration.AddLogExecution();

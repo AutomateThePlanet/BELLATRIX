@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\..\..\shared\SharedAssemblyInfo.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Bellatrix.BugReporting\Bellatrix.BugReporting.csproj" />
+    <ProjectReference Include="..\..\..\Bellatrix.Layout\Bellatrix.Layout.csproj" />
+  </ItemGroup>
+</Project>

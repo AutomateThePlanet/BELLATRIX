@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bellatrix.Allure\Bellatrix.Results.Allure.csproj" />
     <ProjectReference Include="..\..\src\Bellatrix.Api\Bellatrix.API.csproj" />
+    <ProjectReference Include="..\..\src\integrations\BugReporting\Bellatrix.BugReporting.Api\Bellatrix.BugReporting.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

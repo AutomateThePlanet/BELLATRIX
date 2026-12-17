@@ -19,7 +19,6 @@ using Bellatrix.LLM.Settings;
 using Bellatrix.LLM.Skills;
 using Bellatrix.LLM;
 using Bellatrix.Mobile.BddLogging.IOS;
-using Bellatrix.Mobile.BugReporting.IOS;
 using Bellatrix.Mobile.DynamicTestCases.IOS;
 using Bellatrix.Mobile.EventHandlers.IOS;
 using Bellatrix.Mobile.Plugins;
@@ -84,27 +83,6 @@ public static class IOSPluginsConfiguration
         }
     }
 
-    public static void AddBugReporting()
-    {
-        var elementEventHandlers = new List<ComponentEventHandlers>
-                                   {
-                                       new BugReportingButtonEventHandlers(),
-                                       new BugReportingRadioButtonEventHandlers(),
-                                       new BugReportingCheckboxEventHandlers(),
-                                       new BugReportingToggleButtonEventHandlers(),
-                                       new BugReportingTextFieldEventHandlers(),
-                                       new BugReportingComboBoxEventHandlers(),
-                                       new BugReportingPasswordEventHandlers(),
-                                       new BugReportingImageButtonEventHandlers(),
-                                       new BugReportingNumberEventHandlers(),
-                                       new BugReportingSeekBarEventHandlers(),
-                                   };
-        foreach (var elementEventHandler in elementEventHandlers)
-        {
-            elementEventHandler.SubscribeToAll();
-        }
-    }
-
     public static void AddValidateExtensionsBddLogging()
     {
         var bddLoggingValidateExtensions = new BDDLoggingValidateExtensionsService();
@@ -117,12 +95,6 @@ public static class IOSPluginsConfiguration
         dynamicTestCasesValidateExtensions.SubscribeToAll();
     }
 
-    public static void AddValidateExtensionsBugReporting()
-    {
-        var bugReprtingValidateExtensions = new BugReportingValidateExtensions();
-        bugReprtingValidateExtensions.SubscribeToAll();
-    }
-
     public static void AddLayoutAssertionExtensionsBddLogging()
     {
         var bddLoggingLayoutAssertionsExtensions = new BDDLoggingAssertionExtensionsService();
@@ -133,12 +105,6 @@ public static class IOSPluginsConfiguration
     {
         var dynamicTestCasesLayoutAssertionsExtensions = new DynamicTestCasesAssertionExtensions();
         dynamicTestCasesLayoutAssertionsExtensions.SubscribeToAll();
-    }
-
-    public static void AddLayoutAssertionExtensionsBugReporting()
-    {
-        var bugReportingLayoutAssertionsExtensions = new BugReportingAssertionExtensions();
-        bugReportingLayoutAssertionsExtensions.SubscribeToAll();
     }
 
     public static void AddLifecycle()
