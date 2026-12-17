@@ -12,7 +12,6 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 using System;
-using Bellatrix.KeyVault;
 using Bellatrix.Playwright.Settings;
 
 namespace Bellatrix.Playwright.Plugins.Browser;
@@ -24,8 +23,8 @@ public static class CloudProviderCredentialsResolver
 
     public static Tuple<string, string> GetCredentials()
     {
-        var user = SecretsResolver.GetSecret(USER_ENVIRONMENTAL_VARIABLE);
-        var accessKey = SecretsResolver.GetSecret(ACCESS_KEY_ENVIRONMENTAL_VARIABLE);
+        var user = SecretsProvider.GetSecret(USER_ENVIRONMENTAL_VARIABLE);
+        var accessKey = SecretsProvider.GetSecret(ACCESS_KEY_ENVIRONMENTAL_VARIABLE);
 
         if (!string.IsNullOrEmpty(user) && !string.IsNullOrEmpty(accessKey))
         {

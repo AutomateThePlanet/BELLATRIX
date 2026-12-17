@@ -14,7 +14,6 @@
 using System;
 using System.Web;
 using Bellatrix.Assertions;
-using Bellatrix.CognitiveServices;
 using Bellatrix.Web.Proxy;
 using OpenQA.Selenium.Support.UI;
 

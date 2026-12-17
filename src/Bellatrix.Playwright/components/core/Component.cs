@@ -24,8 +24,6 @@ using Bellatrix.Playwright.WaitStrategies;
 using Bellatrix.Playwright.Waits;
 using Bellatrix.Playwright.Services.Browser;
 using Bellatrix.Playwright.Settings.Extensions;
-using Bellatrix.CognitiveServices.services;
-using Bellatrix.CognitiveServices;
 using Bellatrix.Playwright.SyncPlaywright.Element;
 using Bellatrix.Playwright.Components;
 using Bellatrix.LLM;
@@ -175,14 +173,6 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
     public string GetDir() => string.IsNullOrEmpty(GetAttribute("dir")) ? null : GetAttribute("dir");
 
     public string GetLang() => string.IsNullOrEmpty(GetAttribute("lang")) ? null : GetAttribute("lang");
-
-    public AssertedFormPage AIAnalyze()
-    {
-        string currentComponentScreenshot = TakeScreenshot();
-        var formRecognizer = ServicesCollection.Current.Resolve<FormRecognizer>();
-        var analyzedComponent = formRecognizer.Analyze(currentComponentScreenshot);
-        return analyzedComponent;
-    }
 
     public string TakeScreenshot(string filePath = null)
     {

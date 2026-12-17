@@ -12,7 +12,6 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using mailslurp.Model;
 using Microsoft.Playwright;
 using System.Diagnostics;
 using System.Text.Json;

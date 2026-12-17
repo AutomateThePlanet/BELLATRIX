@@ -17,8 +17,6 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Text;
-using Bellatrix.CognitiveServices;
-using Bellatrix.CognitiveServices.services;
 using Bellatrix.LLM.Settings;
 using Bellatrix.LLM;
 using Bellatrix.Mobile.Contracts;
@@ -83,14 +81,6 @@ public partial class Component<TDriver, TDriverElement> : IComponent<TDriverElem
     public virtual string GetAttribute(string name)
     {
         return WrappedElement.GetAttribute(name);
-    }
-
-    public AssertedFormPage AIAnalyze()
-    {
-        string currentComponentScreenshot = TakeScreenshot();
-        var formRecognizer = ServicesCollection.Current.Resolve<FormRecognizer>();
-        var analyzedComponent = formRecognizer.Analyze(currentComponentScreenshot);
-        return analyzedComponent;
     }
 
     public string TakeScreenshot(string filePath = null)
