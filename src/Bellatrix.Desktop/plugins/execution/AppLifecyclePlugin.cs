@@ -18,7 +18,6 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Bellatrix.Desktop.Configuration;
 using Bellatrix.Desktop.Services;
-using Bellatrix.KeyVault;
 using Bellatrix.Plugins;
 using Bellatrix.Utilities;
 using OpenQA.Selenium.Appium;
@@ -278,7 +277,7 @@ public class AppLifecyclePlugin : Plugin
         
         if (((string)option).StartsWith("env_") || ((string)option).StartsWith("vault_"))
         {
-            return SecretsResolver.GetSecret(() => (string)option);
+            return SecretsProvider.GetSecret(() => (string)option);
         }
         
         if (double.TryParse((string)option, out double resultRealNumber))

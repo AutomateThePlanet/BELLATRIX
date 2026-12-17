@@ -26,7 +26,6 @@ using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
 using System.Web;
-using Bellatrix.KeyVault;
 using Microsoft.Extensions.Configuration;
 using System.Collections;
 using Bellatrix.Api;
@@ -420,12 +419,12 @@ public static class WrappedBrowserCreateService
     {
         if (capabilities.Contains(USER_ENVIRONMENTAL_VARIABLE))
         {
-            capabilities = capabilities.Replace(USER_ENVIRONMENTAL_VARIABLE, SecretsResolver.GetSecret(USER_ENVIRONMENTAL_VARIABLE));
+            capabilities = capabilities.Replace(USER_ENVIRONMENTAL_VARIABLE, SecretsProvider.GetSecret(USER_ENVIRONMENTAL_VARIABLE));
         }
 
         if (capabilities.Contains(ACCESS_KEY_ENVIRONMENTAL_VARIABLE))
         {
-            capabilities = capabilities.Replace(ACCESS_KEY_ENVIRONMENTAL_VARIABLE, SecretsResolver.GetSecret(ACCESS_KEY_ENVIRONMENTAL_VARIABLE));
+            capabilities = capabilities.Replace(ACCESS_KEY_ENVIRONMENTAL_VARIABLE, SecretsProvider.GetSecret(ACCESS_KEY_ENVIRONMENTAL_VARIABLE));
         }
 
         return capabilities;

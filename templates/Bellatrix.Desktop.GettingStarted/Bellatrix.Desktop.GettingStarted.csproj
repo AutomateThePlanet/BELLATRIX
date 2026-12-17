@@ -34,5 +34,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Bellatrix.Desktop\Bellatrix.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\integrations\CognitiveServices\Bellatrix.CognitiveServices.Desktop\Bellatrix.CognitiveServices.Desktop.csproj" />
   </ItemGroup>
 </Project>

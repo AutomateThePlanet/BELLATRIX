@@ -12,12 +12,9 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using Azure.AI.FormRecognizer;
 using Bellatrix.Api;
 using Bellatrix.Api.Configuration;
 using Bellatrix.Assertions;
-using Bellatrix.AWS;
-using Bellatrix.CognitiveServices;
 using Bellatrix.LLM;
 using Bellatrix.Playwright.Controls.Advanced.ControlDataHandlers;
 using Bellatrix.Playwright.Controls.EventHandlers;
@@ -50,10 +47,7 @@ public class App : IDisposable
     public IAssert Assert => ServicesCollection.Current.Resolve<IAssert>();
     public ProxyService Proxy => ServicesCollection.Current.Resolve<ProxyService>();
 
-    public ComputerVision ComputerVision => ServicesCollection.Current.Resolve<ComputerVision>();
 
-    public FormRecognizer FormRecognizer => ServicesCollection.Current.Resolve<FormRecognizer>();
-    public AWSServicesFactory AWS => ServicesCollection.Current.Resolve<AWSServicesFactory>();
 
     public ApiClientService ApiClient
     {

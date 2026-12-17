@@ -13,8 +13,6 @@
 // <site>https://bellatrix.solutions/</site>
 using Bellatrix;
 using Bellatrix.Assertions;
-using Bellatrix.AWS;
-using Bellatrix.CognitiveServices;
 using Bellatrix.Desktop.Configuration;
 using Bellatrix.Desktop.EventHandlers;
 using Bellatrix.Desktop.PageObjects;
@@ -46,9 +44,6 @@ public class App : IDisposable
     public ComponentWaitService Wait => ServicesCollection.Current.Resolve<ComponentWaitService>();
     public ComponentCreateService Components => ServicesCollection.Current.Resolve<ComponentCreateService>();
 
-    public ComputerVision ComputerVision => ServicesCollection.Current.Resolve<ComputerVision>();
-    public FormRecognizer FormRecognizer => ServicesCollection.Current.Resolve<FormRecognizer>();
-    public AWSServicesFactory AWS => ServicesCollection.Current.Resolve<AWSServicesFactory>();
     public IAssert Assert => ServicesCollection.Current.Resolve<IAssert>();
 
     public static void StartAppiumServer()

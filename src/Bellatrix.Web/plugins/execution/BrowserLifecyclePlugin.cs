@@ -17,7 +17,6 @@ using System.Drawing;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using Bellatrix.KeyVault;
 using Bellatrix.Plugins;
 using Bellatrix.Utilities;
 using Bellatrix.Web.Enums;
@@ -339,7 +338,7 @@ public class BrowserLifecyclePlugin : Plugin
         }
         else if (option.StartsWith("env_") || option.StartsWith("vault_"))
         {
-            return SecretsResolver.GetSecret(() => option);
+            return SecretsProvider.GetSecret(() => option);
         }
         else
         {
