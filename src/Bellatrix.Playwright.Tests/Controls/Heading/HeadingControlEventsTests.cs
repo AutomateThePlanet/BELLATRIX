@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Heading Control")]
 [AllureFeature("ControlEvents")]
-public class HeadingControlEventsTests : MSTest.WebTest
+public class HeadingControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().HeadingPage);
 

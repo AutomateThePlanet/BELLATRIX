@@ -56,7 +56,7 @@ public class WebElement
     public virtual WebElement First => new WebElement(Page, WrappedLocator.First);
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
-    public virtual WebElement Last => new WebElement(Page, WrappedLocator.Last);
+    public virtual WebElement Last => new WebElement(Page, _wrappedLocator.Last);
 
     public BrowserPage Page { get; internal init; }
 
@@ -83,14 +83,14 @@ public class WebElement
         {
             // Maybe because of the async to sync conversion, it always fails on the first try.
             // Another reason could be the fact that Playwright doesn't wait for all elements to be loaded properly on the page before trying to find them.
-            nativeLocators = WrappedLocator.AllAsync().Result;
+            nativeLocators = _wrappedLocator.AllAsync().Result;
         }
         catch
         {
             // patch: Adding a wait for no HTTP requests and responses sent in the last few hundred milliseconds.
             ServicesCollection.Current.Resolve<WrappedBrowser>().CurrentPage.WaitForLoadState(LoadState.NetworkIdle);
 
-            nativeLocators = WrappedLocator.AllAsync().Result;
+            nativeLocators = _wrappedLocator.AllAsync().Result;
         }
 
         var elements = new List<WebElement>();
@@ -105,12 +105,12 @@ public class WebElement
 
     public IReadOnlyList<string> AllInnerTexts()
     {
-        return WrappedLocator.AllInnerTextsAsync().Result;
+        return _wrappedLocator.AllInnerTextsAsync().Result;
     }
 
     public IReadOnlyList<string> AllTextContents()
     {
-        return WrappedLocator.AllTextContentsAsync().Result;
+        return _wrappedLocator.AllTextContentsAsync().Result;
     }
 
     public virtual WebElement And(WebElement element)
@@ -145,7 +145,7 @@ public class WebElement
 
     public int Count()
     {
-        return WrappedLocator.CountAsync().Result;
+        return _wrappedLocator.CountAsync().Result;
     }
 
     public void DblClick(LocatorDblClickOptions options = null)
@@ -180,7 +180,7 @@ public class WebElement
 
     public T EvaluateAll<T>(string expression, object arg = null)
     {
-        return WrappedLocator.EvaluateAllAsync<T>(expression, arg).Result;
+        return _wrappedLocator.EvaluateAllAsync<T>(expression, arg).Result;
     }
 
     public IJSHandle EvaluateHandle(string expression, object arg = null, LocatorEvaluateHandleOptions options = null)
@@ -260,7 +260,7 @@ public class WebElement
 
     public virtual WebElement Nth(int index)
     {
-        return new WebElement(Page, WrappedLocator.Nth(index));
+        return new WebElement(Page, _wrappedLocator.Nth(index));
     }
 
     public virtual WebElement Or(WebElement element)

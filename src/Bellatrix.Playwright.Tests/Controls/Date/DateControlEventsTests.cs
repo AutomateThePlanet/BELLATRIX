@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Date Control")]
 [AllureFeature("ControlEvents")]
-public class DateControlEventsTests : MSTest.WebTest
+public class DateControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().DatePage);
 
@@ -41,7 +41,7 @@ public class DateControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class DateControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("2017-07-06", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("2017-07-06", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

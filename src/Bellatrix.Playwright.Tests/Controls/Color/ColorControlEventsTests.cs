@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Color Control")]
 [AllureFeature("ControlEvents")]
-public class ColorControlEventsTests : MSTest.WebTest
+public class ColorControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().ColorPage);
 
@@ -41,7 +41,7 @@ public class ColorControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("#000000", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("#000000", ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class ColorControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("#ff0000", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("#ff0000", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

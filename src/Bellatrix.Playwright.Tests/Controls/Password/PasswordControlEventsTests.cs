@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Password Control")]
 [AllureFeature("ControlEvents")]
-public class PasswordControlEventsTests : MSTest.WebTest
+public class PasswordControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().PasswordPage);
 
@@ -41,7 +41,7 @@ public class PasswordControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class PasswordControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("bellatrix", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("bellatrix", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("CheckBox Control")]
 [AllureFeature("ControlEvents")]
-public class CheckBoxControlEventsTests : MSTest.WebTest
+public class CheckBoxControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().CheckBoxPage);
 
@@ -30,17 +30,18 @@ public class CheckBoxControlEventsTests : MSTest.WebTest
     public void CheckingCalled_BeforeActuallyCheck()
     {
         var checkBoxElement = App.Components.CreateById<CheckBox>("myCheckbox");
+        checkBoxElement.Uncheck();
         CheckBox.Checking += AssertIsCheckedFalse;
 
         checkBoxElement.Check();
 
-        Assert.IsFalse(checkBoxElement.IsChecked);
+        Assert.IsTrue(checkBoxElement.IsChecked);
 
         CheckBox.Checking -= AssertIsCheckedFalse;
 
         void AssertIsCheckedFalse(object sender, ComponentActionEventArgs args)
         {
-            Assert.IsTrue(checkBoxElement.IsChecked);
+            Assert.IsFalse(checkBoxElement.IsChecked);
         }
     }
 
@@ -50,15 +51,16 @@ public class CheckBoxControlEventsTests : MSTest.WebTest
     public void CheckedCalled_AfterCheck()
     {
         var checkBoxElement = App.Components.CreateById<CheckBox>("myCheckbox");
-        CheckBox.Checked += AssertIsCheckedFalse;
+        checkBoxElement.Uncheck();
+        CheckBox.Checked += AssertIsChecked;
 
         checkBoxElement.Check();
 
-        CheckBox.Checked -= AssertIsCheckedFalse;
+        CheckBox.Checked -= AssertIsChecked;
 
-        void AssertIsCheckedFalse(object sender, ComponentActionEventArgs args)
+        void AssertIsChecked(object sender, ComponentActionEventArgs args)
         {
-            Assert.IsFalse(checkBoxElement.IsChecked);
+            Assert.IsTrue(checkBoxElement.IsChecked);
         }
     }
 

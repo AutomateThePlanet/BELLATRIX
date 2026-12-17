@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Email Control")]
 [AllureFeature("ControlEvents")]
-public class EmailControlEventsTests : MSTest.WebTest
+public class EmailControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().EmailPage);
 
@@ -41,7 +41,7 @@ public class EmailControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class EmailControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("bellatrix@solutions.com", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("bellatrix@solutions.com", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

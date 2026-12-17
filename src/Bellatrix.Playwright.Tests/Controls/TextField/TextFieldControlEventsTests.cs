@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("TextField Control")]
 [AllureFeature("ControlEvents")]
-public class TextFieldControlEventsTests : MSTest.WebTest
+public class TextFieldControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().TextFieldPage);
 
@@ -61,7 +61,7 @@ public class TextFieldControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("bellatrix@solutions.com", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("bellatrix@solutions.com", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

@@ -20,7 +20,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Number Control")]
 [AllureFeature("ControlEvents")]
-public class NumberControlEventsTests : MSTest.WebTest
+public class NumberControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().NumberPage);
 
@@ -41,7 +41,7 @@ public class NumberControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class NumberControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("13", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("13", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

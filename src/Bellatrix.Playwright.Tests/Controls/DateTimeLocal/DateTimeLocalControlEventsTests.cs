@@ -21,7 +21,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("DateTimeLocal Control")]
 [AllureFeature("ControlEvents")]
-public class DateTimeLocalControlEventsTests : MSTest.WebTest
+public class DateTimeLocalControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().DateTimeLocalPage);
 
@@ -42,7 +42,7 @@ public class DateTimeLocalControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -61,7 +61,7 @@ public class DateTimeLocalControlEventsTests : MSTest.WebTest
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("1989-10-28T23:23", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("1989-10-28T23:23", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

@@ -30,7 +30,7 @@ public class CheckBoxControlTestsEdge : MSTest.WebTest
     {
         var checkBoxElement = App.Components.CreateById<CheckBox>("myCheckbox");
 
-        checkBoxElement.Check();
+        checkBoxElement.Uncheck();
 
         Assert.IsFalse(checkBoxElement.IsChecked);
     }

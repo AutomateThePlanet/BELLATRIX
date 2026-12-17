@@ -21,7 +21,7 @@ namespace Bellatrix.Playwright.Tests.Controls;
 [Browser(BrowserTypes.Chrome, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Anchor Control")]
 [AllureFeature("ControlEvents")]
-public class AnchorControlEventsTests : MSTest.WebTest
+public class AnchorControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().AnchorPage);
 
