@@ -42,7 +42,7 @@ public class DateTimeLocalControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -61,7 +61,7 @@ public class DateTimeLocalControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("1989-10-28T23:23", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("1989-10-28T23:23", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

@@ -50,6 +50,8 @@ public class ProgressControlValidateExtensionsTests : MSTest.WebTest
     }
 
     [TestMethod]
+    // Quarantined: https://github.com/AutomateThePlanet/BELLATRIX/issues/89 (Chromium innerText of <progress> is empty).
+    [TestCategory("Quarantine")]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
     public void ValidateInnerTextIs_DoesNotThrowException_When_UseGetInnerTextMethod()

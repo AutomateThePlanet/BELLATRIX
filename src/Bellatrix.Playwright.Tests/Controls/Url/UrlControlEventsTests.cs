@@ -41,7 +41,7 @@ public class UrlControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class UrlControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("bellatrix.solutions", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("bellatrix.solutions", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

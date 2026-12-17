@@ -66,6 +66,8 @@ public class ProgressControlTestsEdge : MSTest.WebTest
     }
 
     [TestMethod]
+    // Quarantined: https://github.com/AutomateThePlanet/BELLATRIX/issues/89 (Chromium innerText of <progress> is empty).
+    [TestCategory("Quarantine")]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
     public void ReturnEmpty_When_UseGetInnerTextMethod_Edge()

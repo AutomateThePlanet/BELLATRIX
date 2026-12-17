@@ -41,7 +41,7 @@ public class TimeControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual(string.Empty, args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual(string.Empty, ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class TimeControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("13:13:00", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("13:13:00", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

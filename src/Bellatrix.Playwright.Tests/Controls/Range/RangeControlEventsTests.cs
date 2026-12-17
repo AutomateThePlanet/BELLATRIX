@@ -41,7 +41,7 @@ public class RangeControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("50", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("50", ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class RangeControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("9", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("9", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

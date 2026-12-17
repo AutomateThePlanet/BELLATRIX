@@ -41,7 +41,7 @@ public class ColorControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeEmpty(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("#000000", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("#000000", ((Component)args.Element).GetAttribute("value"));
         }
     }
 
@@ -60,7 +60,7 @@ public class ColorControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("#ff0000", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("#ff0000", ((Component)args.Element).GetAttribute("value"));
         }
     }
 

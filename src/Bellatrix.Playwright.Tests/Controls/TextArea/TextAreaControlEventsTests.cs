@@ -61,7 +61,7 @@ public class TextAreaControlEventsTests : ControlEventsTestBase
 
         void AssertValueAttributeContainsNewValue(object sender, ComponentActionEventArgs args)
         {
-            Assert.AreEqual("bellatrix@solutions.com", args.Element.WrappedElement.GetAttribute("value"));
+            Assert.AreEqual("bellatrix@solutions.com", ((Component)args.Element).GetAttribute("value"));
         }
     }
 
