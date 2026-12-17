@@ -169,9 +169,9 @@ public partial class BrowserPage
         return WrappedPage.EvaluateHandleAsync(expression, arg).SyncResult();
     }
 
-    public void ExposeBinding(string name, Action callback, PageExposeBindingOptions options = null)
+    public void ExposeBinding(string name, Action callback)
     {
-        WrappedPage.ExposeBindingAsync(name, callback, options).SyncResult();
+        WrappedPage.ExposeBindingAsync(name, callback).SyncResult();
     }
 
     public void ExposeBinding(string name, Action<BindingSource> callback)
