@@ -1,6 +1,6 @@
 # BELLATRIX dependencies and their licenses
 
-Every NuGet package referenced by a `PackageReference` in this repository's `.csproj`, `.props` and `.targets` files (framework projects, tests, templates and `Bellatrix.LLM`), as of master `16f1e95d`.
+Every NuGet package referenced by a `PackageReference` in this repository's `.csproj`, `.props` and `.targets` files (framework projects, tests, templates and `Bellatrix.LLM`), as of master `0aaba90f`.
 The licence fields come from each package's nuspec on nuget.org (`license` element: SPDX expression or file; otherwise `licenseUrl`). "not declared" means the package declares no licence; check the linked repository before relying on it.
 Several versions of the same package are listed when different projects pin different versions.
 Package versions here are the ones in the project files, not the versions of their transitive dependencies. Re-generate the file when versions change.
@@ -14,7 +14,6 @@ Based on the table started in PR #56 by Nikolay Avramov and Teodor Nikolov.
 | AngleSharp.XPath                                        | 2.0.5                  | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Appium.WebDriver                                        | 8.1.0                  | LICENSE.txt         | https://www.nuget.org/packages/Appium.WebDriver/8.1.0/License                                                             |
 | AutoFixture                                             | 4.18.1                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
-| AutoMapper                                              | 16.0.0                 | LICENSE.md          | https://www.nuget.org/packages/AutoMapper/16.0.0/License                                                                  |
 | AWSSDK.Core                                             | 4.0.3.8                | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | AWSSDK.Rekognition                                      | 4.0.3.10               | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | AWSSDK.S3                                               | 4.0.17                 | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
@@ -31,7 +30,9 @@ Based on the table started in PR #56 by Nikolay Avramov and Teodor Nikolov.
 | CsvHelper                                               | 33.1.0                 | MS-PL OR Apache-2.0 | https://licenses.nuget.org/MS-PL%20OR%20Apache-2.0                                                                        |
 | CsvHelper.Excel.Core                                    | 27.2.1                 | (licenseUrl only)   | https://github.com/youngcm2/CsvHelper.Excel/blob/master/LICENSE                                                           |
 | HtmlAgilityPack                                         | 1.12.4                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
+| JsonSchema.Net                                          | 8.0.5                  | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | mailslurp                                               | 17.0.0                 | not declared        | https://github.com/mailslurp/mailslurp-client-csharp.git (repository; not declared in the package)                        |
+| Mapster                                                 | 10.0.15                | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Microsoft.ApplicationInsights                           | 2.23.0                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Microsoft.Azure.CognitiveServices.Vision.ComputerVision | 7.0.1                  | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Microsoft.CodeAnalysis.FxCopAnalyzers                   | 3.0.0                  | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
@@ -55,7 +56,6 @@ Based on the table started in PR #56 by Nikolay Avramov and Teodor Nikolov.
 | MSTest.TestAdapter                                      | 2.1.1 / 4.0.2          | LICENSE.txt / MIT   | https://www.nuget.org/packages/MSTest.TestAdapter/2.1.1/License ; https://licenses.nuget.org/MIT                          |
 | MSTest.TestFramework                                    | 2.1.1 / 4.0.2          | LICENSE.txt / MIT   | https://www.nuget.org/packages/MSTest.TestFramework/2.1.1/License ; https://licenses.nuget.org/MIT                        |
 | Newtonsoft.Json                                         | 13.0.4                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
-| Newtonsoft.Json.Schema                                  | 4.0.1                  | LICENSE.md          | https://www.nuget.org/packages/Newtonsoft.Json.Schema/4.0.1/License                                                       |
 | NJsonSchema                                             | 11.5.2                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Npgsql.EntityFrameworkCore.PostgreSQL                   | 10.0.0                 | PostgreSQL          | https://licenses.nuget.org/PostgreSQL                                                                                     |
 | NUnit                                                   | 4.4.0                  | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
