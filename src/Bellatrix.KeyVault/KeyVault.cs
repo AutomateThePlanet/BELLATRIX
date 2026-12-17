@@ -26,7 +26,7 @@ public static class KeyVault
         InitializeClient();
     }
 
-    public static bool IsAvailable = _secretClient != null;
+    public static bool IsAvailable => _secretClient != null;
 
     public static string GetSecret(string name)
     {

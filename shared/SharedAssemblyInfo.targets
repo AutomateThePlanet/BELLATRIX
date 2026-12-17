@@ -27,6 +27,8 @@
       - BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
       Packages
       - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 113.1.0, System.Drawing.Common 10.0.3.
+      Key Vault
+      - KeyVault name-based secret lookup works when a vault is configured (it was always skipped).
       Templates
       - New settings added to the getting-started and test templates, plus a new "33. Multiple Apps" sample.
       No breaking changes: existing configurations keep their current behavior.
