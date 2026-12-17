@@ -25,8 +25,22 @@ namespace Bellatrix;
 
 public static class DynamicTestCasesPlugin
 {
+    private static readonly object _lock = new object();
+    private static bool _isAdded;
+
+    // Safe to call from several integration projects (Web, Api, ...): the plugin is registered only once.
     public static void Add()
     {
+        lock (_lock)
+        {
+            if (_isAdded)
+            {
+                return;
+            }
+
+            _isAdded = true;
+        }
+
         if (ConfigurationService.GetSection<QTestDynamicTestCasesSettings>().IsEnabled)
         {
             QTestDynamicTestCasesPlugin.Add();

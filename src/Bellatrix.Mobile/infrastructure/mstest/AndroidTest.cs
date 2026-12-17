@@ -36,15 +36,11 @@ public abstract class AndroidTest : MSTestBaseTest
                 ExecutionTimePlugin.Add();
                 VideoRecorderPluginConfiguration.AddMSTest();
                 ScreenshotsPluginConfiguration.AddMSTest();
-                DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
                 AndroidPluginsConfiguration.AddAndroidDriverScreenshotsOnFail();
                 AndroidPluginsConfiguration.AddElementsBddLogging();
-                AndroidPluginsConfiguration.AddDynamicTestCases();
                 AndroidPluginsConfiguration.AddValidateExtensionsBddLogging();
-                AndroidPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
                 AndroidPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
-                AndroidPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
                 AndroidPluginsConfiguration.AddLifecycle();
                 AndroidPluginsConfiguration.AddLogExecutionLifecycle();
 

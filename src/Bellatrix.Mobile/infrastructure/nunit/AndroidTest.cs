@@ -33,17 +33,13 @@ public abstract class AndroidTest : NUnitBaseTest
             {
                 NUnitPluginConfiguration.Add();
                 ExecutionTimePlugin.Add();
-                DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
                 VideoRecorderPluginConfiguration.AddNUnit();
                 ScreenshotsPluginConfiguration.AddNUnit();
                 AndroidPluginsConfiguration.AddAndroidDriverScreenshotsOnFail();
                 AndroidPluginsConfiguration.AddElementsBddLogging();
-                AndroidPluginsConfiguration.AddDynamicTestCases();
                 AndroidPluginsConfiguration.AddValidateExtensionsBddLogging();
-                AndroidPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
                 AndroidPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
-                AndroidPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
                 AndroidPluginsConfiguration.AddLifecycle();
                 AndroidPluginsConfiguration.AddLogExecutionLifecycle();
 

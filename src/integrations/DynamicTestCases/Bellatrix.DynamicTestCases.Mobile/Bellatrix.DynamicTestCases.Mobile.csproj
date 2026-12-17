@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\..\..\shared\SharedAssemblyInfo.targets" />
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Bellatrix.DynamicTestCases\Bellatrix.DynamicTestCases.csproj" />
+    <ProjectReference Include="..\..\..\Bellatrix.Mobile\Bellatrix.Mobile.csproj" />
+  </ItemGroup>
+</Project>

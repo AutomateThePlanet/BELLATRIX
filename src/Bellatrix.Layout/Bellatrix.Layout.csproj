@@ -6,7 +6,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Bellatrix.Core\Bellatrix.Core.csproj" />
-    <ProjectReference Include="..\Bellatrix.DynamicTestCases\Bellatrix.DynamicTestCases.csproj" />
   </ItemGroup>
 
   <ItemGroup>

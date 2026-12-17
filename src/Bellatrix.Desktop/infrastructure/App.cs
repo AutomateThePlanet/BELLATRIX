@@ -19,7 +19,6 @@ using Bellatrix.Desktop.Configuration;
 using Bellatrix.Desktop.EventHandlers;
 using Bellatrix.Desktop.PageObjects;
 using Bellatrix.Desktop.Services;
-using Bellatrix.DynamicTestCases;
 using Bellatrix.LLM;
 using Bellatrix.Plugins;
 using Bellatrix.Utilities;
@@ -47,7 +46,6 @@ public class App : IDisposable
     public ComponentWaitService Wait => ServicesCollection.Current.Resolve<ComponentWaitService>();
     public ComponentCreateService Components => ServicesCollection.Current.Resolve<ComponentCreateService>();
 
-    public DynamicTestCasesService TestCases => ServicesCollection.Current.Resolve<DynamicTestCasesService>();
     public ComputerVision ComputerVision => ServicesCollection.Current.Resolve<ComputerVision>();
     public FormRecognizer FormRecognizer => ServicesCollection.Current.Resolve<FormRecognizer>();
     public AWSServicesFactory AWS => ServicesCollection.Current.Resolve<AWSServicesFactory>();

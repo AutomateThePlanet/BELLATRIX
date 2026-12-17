@@ -15,7 +15,6 @@ using System;
 using System.Collections.Generic;
 using Bellatrix.Desktop;
 using Bellatrix.Desktop.BddLogging;
-using Bellatrix.Desktop.DynamicTestCases;
 using Bellatrix.Desktop.EventHandlers;
 using Bellatrix.Desktop.Plugins;
 using Bellatrix.Layout;
@@ -71,47 +70,16 @@ public static class DesktopPluginsConfiguration
         }
     }
 
-    public static void AddDynamicTestCases()
-    {
-        var elementEventHandlers = new List<ComponentEventHandlers>()
-                                   {
-                                       new DynamicTestCasesCheckboxEventHandlers(),
-                                       new DynamicTestCasesComboBoxEventHandlers(),
-                                       new DynamicTestCasesDateEventHandlers(),
-                                       new DynamicTestCasesComponentEventHandlers(),
-                                       new DynamicTestCasesPasswordEventHandlers(),
-                                       new DynamicTestCasesTextAreaEventHandlers(),
-                                       new DynamicTestCasesTextFieldEventHandlers(),
-                                       new DynamicTestCasesTimeEventHandlers(),
-                                   };
-        foreach (var elementEventHandler in elementEventHandlers)
-        {
-            elementEventHandler.SubscribeToAll();
-        }
-    }
-
     public static void AddValidateExtensionsBddLogging()
     {
         var bddLoggingValidateExtensions = new BDDLoggingValidateExtensionsService();
         bddLoggingValidateExtensions.SubscribeToAll();
     }
 
-    public static void AddValidateExtensionsDynamicTestCases()
-    {
-        var dynamicTestCasesValidateExtensions = new DynamicTestCasesValidateExtensions();
-        dynamicTestCasesValidateExtensions.SubscribeToAll();
-    }
-
     public static void AddLayoutAssertionExtensionsBddLogging()
     {
         var bddLoggingLayoutAssertionsExtensions = new BDDLoggingAssertionExtensionsService();
         bddLoggingLayoutAssertionsExtensions.SubscribeToAll();
-    }
-
-    public static void AddLayoutAssertionExtensionsDynamicTestCases()
-    {
-        var dynamicTestCasesLayoutAssertionsExtensions = new DynamicTestCasesAssertionExtensions();
-        dynamicTestCasesLayoutAssertionsExtensions.SubscribeToAll();
     }
 
     public static void ConfigureLLM()

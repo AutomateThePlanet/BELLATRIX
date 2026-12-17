@@ -15,7 +15,6 @@
 using System;
 using System.Linq;
 using Bellatrix.Web.Components;
-using Microsoft.TeamFoundation.Common;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Bellatrix.Web.Tests.Controls.ShadowDom;
@@ -38,7 +37,7 @@ public class ShadowDomTests : MSTest.WebTest
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("basicShadowHost");
 
-        Assert.IsFalse(shadowRoot.InnerHtml.IsNullOrEmpty());
+        Assert.IsFalse(string.IsNullOrEmpty(shadowRoot.InnerHtml));
     }
 
     [TestMethod]

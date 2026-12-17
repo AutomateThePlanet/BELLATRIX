@@ -12,7 +12,6 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using Bellatrix.DynamicTestCases;
 using Bellatrix.Playwright.Contracts;
 using Bellatrix.Playwright.Events;
 
@@ -21,7 +20,6 @@ namespace Bellatrix.Playwright.Controls.EventHandlers;
 public class ComponentEventHandlers : IControlEventHandlers
 {
     // These three properties were added to reduce code duplication in child classes and improve readability. However, we realize that the SOLID principles are not followed thoroughly.
-    protected DynamicTestCasesService DynamicTestCasesService => ServicesCollection.Current.Resolve<DynamicTestCasesService>();
 
     public virtual void SubscribeToAll()
     {

@@ -34,17 +34,13 @@ public abstract class DesktopTest : NUnitBaseTest
                 ExecutionTimePlugin.Add();
                 VideoRecorderPluginConfiguration.AddNUnit();
                 ScreenshotsPluginConfiguration.AddNUnit();
-                DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
                 DesktopPluginsConfiguration.AddLifecycle();
                 DesktopPluginsConfiguration.AddLogExecutionLifecycle();
                 DesktopPluginsConfiguration.AddVanillaWebDriverScreenshotsOnFail();
                 DesktopPluginsConfiguration.AddElementsBddLogging();
-                DesktopPluginsConfiguration.AddDynamicTestCases();
                 DesktopPluginsConfiguration.AddValidateExtensionsBddLogging();
-                DesktopPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
                 DesktopPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
-                DesktopPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
                 DesktopPluginsConfiguration.ConfigureLLM();
 
                 SmartFailureAnalysisPlugin.Add();

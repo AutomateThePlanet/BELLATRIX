@@ -35,15 +35,11 @@ public abstract class IOSTest : MSTestBaseTest
                 ExecutionTimePlugin.Add();
                 VideoRecorderPluginConfiguration.AddMSTest();
                 ScreenshotsPluginConfiguration.AddMSTest();
-                DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
                 IOSPluginsConfiguration.AddIOSDriverScreenshotsOnFail();
                 IOSPluginsConfiguration.AddElementsBddLogging();
-                IOSPluginsConfiguration.AddDynamicTestCases();
                 IOSPluginsConfiguration.AddValidateExtensionsBddLogging();
-                IOSPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
                 IOSPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
-                IOSPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
                 IOSPluginsConfiguration.AddLifecycle();
                 IOSPluginsConfiguration.AddLogExecutionLifecycle();
 

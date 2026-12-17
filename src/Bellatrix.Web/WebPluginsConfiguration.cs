@@ -23,7 +23,6 @@ using Bellatrix.LLM.Skills;
 using Bellatrix.Plugins;
 using Bellatrix.Web.Controls.Advanced.ControlDataHandlers;
 using Bellatrix.Web.Controls.EventHandlers;
-using Bellatrix.Web.EventHandlers.DynamicTestCases;
 using Bellatrix.Web.Extensions.Controls.Controls.EventHandlers;
 using Bellatrix.Web.LLM.Plugins;
 using Bellatrix.Web.Plugins.Browser;
@@ -97,22 +96,10 @@ public static class WebPluginsConfiguration
         bddLoggingValidateExtensions.SubscribeToAll();
     }
 
-    public static void AddValidateExtensionsDynamicTestCases()
-    {
-        var dynamicTestCasesValidateExtensions = new DynamicTestCasesValidateExtensionsEventHandlers();
-        dynamicTestCasesValidateExtensions.SubscribeToAll();
-    }
-
     public static void AddLayoutAssertionExtensionsBddLogging()
     {
         var bddLoggingLayoutAssertionsExtensions = new BDDLoggingAssertionExtensionsService();
         bddLoggingLayoutAssertionsExtensions.SubscribeToAll();
-    }
-
-    public static void AddLayoutAssertionExtensionsDynamicTestCases()
-    {
-        var dynamicTestCasesLayoutAssertionsExtensions = new DynamicTestCasesAssertionExtensions();
-        dynamicTestCasesLayoutAssertionsExtensions.SubscribeToAll();
     }
 
     public static void AddElementsBddLogging()
@@ -138,36 +125,6 @@ public static class WebPluginsConfiguration
                                        new BDDLoggingTimeEventHandlers(),
                                        new BDDLoggingUrlEventHandlers(),
                                        new BDDLoggingWeekEventHandlers(),
-                                   };
-        foreach (var elementEventHandler in elementEventHandlers)
-        {
-            elementEventHandler.SubscribeToAll();
-        }
-    }
-
-    public static void AddDynamicTestCases()
-    {
-        var elementEventHandlers = new List<ComponentEventHandlers>()
-                                   {
-                                       new DynamicTestCasesTextFieldEventHandlers(),
-                                       new DynamicTestCasesDateEventHandlers(),
-                                       new DynamicTestCasesColorEventHandlers(),
-                                       new DynamicTestCasesCheckboxEventHandlers(),
-                                       new DynamicTestCasesDateTimeLocalEventHandlers(),
-                                       new DynamicTestCasesElementEventHandlers(),
-                                       new DynamicTestCasesEmailEventHandlers(),
-                                       new DynamicTestCasesInputFileEventHandlers(),
-                                       new DynamicTestCasesMonthEventHandlers(),
-                                       new DynamicTestCasesNumberEventHandlers(),
-                                       new DynamicTestCasesPasswordEventHandlers(),
-                                       new DynamicTestCasesPhoneEventHandlers(),
-                                       new DynamicTestCasesRangeEventHandlers(),
-                                       new DynamicTestCasesSearchEventHandlers(),
-                                       new DynamicTestCasesSelectEventHandlers(),
-                                       new DynamicTestCasesTextAreaEventHandlers(),
-                                       new DynamicTestCasesTimeEventHandlers(),
-                                       new DynamicTestCasesUrlEventHandlers(),
-                                       new DynamicTestCasesWeekEventHandlers(),
                                    };
         foreach (var elementEventHandler in elementEventHandlers)
         {
