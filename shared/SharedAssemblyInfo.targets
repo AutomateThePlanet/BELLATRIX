@@ -14,6 +14,8 @@
     <NeutralLanguage>en</NeutralLanguage>
     <Copyright>Automate The Planet Ltd. 2026</Copyright>
     <PackageReleaseNotes>
+      Selenium
+      - Selenium.WebDriver 4.43.0 (was 4.39.0). The DevTools domains of the Web DevToolsService (DevToolsSessionDomains) are now OpenQA.Selenium.DevTools.V147 (was V143). Selenium.WebDriver 4.44 and later renamed the assembly and need Appium.WebDriver 9, so 4.43.0 is the latest version that works with Appium.WebDriver 8.1.0 used by Desktop and Mobile.
       Desktop
       - Multiple applications in one test: [App("name")] now resolves the app from the new desktopSettings.applicationsSettings section. Existing [App(appPath)] usage works as before.
       - App.SwitchApp(name) starts another application, or switches to it if already open, and can switch back. Applications opened this way are closed after each test.
