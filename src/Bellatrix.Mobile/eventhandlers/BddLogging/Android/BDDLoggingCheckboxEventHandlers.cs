@@ -19,7 +19,7 @@ namespace Bellatrix.Mobile.BddLogging.Android;
 
 public class BDDLoggingCheckboxEventHandlers : CheckboxEventHandlers
 {
-    protected override void CheckingEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Check {arg.Element.ComponentName} on {arg.Element.PageName}");
+    protected override void CheckingEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Check {0} on {1}", arg.Element.ComponentName, arg.Element.PageName);
 
-    protected override void UncheckingEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Uncheck {arg.Element.ComponentName} on {arg.Element.PageName}");
+    protected override void UncheckingEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Uncheck {0} on {1}", arg.Element.ComponentName, arg.Element.PageName);
 }

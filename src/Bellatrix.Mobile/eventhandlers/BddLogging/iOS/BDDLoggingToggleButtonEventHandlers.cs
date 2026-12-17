@@ -19,7 +19,7 @@ namespace Bellatrix.Mobile.BddLogging.IOS;
 
 public class BDDLoggingToggleButtonEventHandlers : ToggleButtonEventHandlers
 {
-    protected override void TurningOnEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Turn on {arg.Element.ComponentName} on {arg.Element.PageName}");
+    protected override void TurningOnEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Turn on {0} on {1}", arg.Element.ComponentName, arg.Element.PageName);
 
-    protected override void TurningOffEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Turn off {arg.Element.ComponentName} on {arg.Element.PageName}");
+    protected override void TurningOffEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Turn off {0} on {1}", arg.Element.ComponentName, arg.Element.PageName);
 }

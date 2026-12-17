@@ -18,5 +18,5 @@ namespace Bellatrix.Web.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingRangeEventHandlers : RangeEventHandlers
 {
-    protected override void SettingRangeEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Set '{arg.ActionValue}' into {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void SettingRangeEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Set '{0}' into {1}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 }

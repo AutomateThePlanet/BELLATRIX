@@ -18,5 +18,5 @@ namespace Bellatrix.Web.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingInputFileEventHandlers : InputFileEventHandlers
 {
-    protected override void UploadingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"I upload '{arg.ActionValue}' for {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void UploadingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("I upload '{0}' for {1}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 }

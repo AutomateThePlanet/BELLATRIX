@@ -27,7 +27,8 @@ public static class BddLoggingExtensions
             return loggingMessage;
         }
 
-        string result = loggingSettings.AddUrlToBddLogging ? $"{loggingMessage} on {location}" : loggingMessage;
+        // The message is a format string of Logger.LogInformation, so the braces of the location (a URL or page name) are escaped.
+        string result = loggingSettings.AddUrlToBddLogging ? $"{loggingMessage} on {location.Replace("{", "{{").Replace("}", "}}")}" : loggingMessage;
         return result;
     }
 

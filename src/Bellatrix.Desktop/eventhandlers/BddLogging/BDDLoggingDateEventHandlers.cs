@@ -18,5 +18,5 @@ namespace Bellatrix.Desktop.BddLogging;
 
 public class BDDLoggingDateEventHandlers : DateEventHandlers
 {
-    protected override void SettingDateEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Set '{arg.ActionValue}' into {arg.Element.ComponentName} on {arg.Element.PageName}");
+    protected override void SettingDateEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Set '{0}' into {1} on {2}", arg.ActionValue, arg.Element.ComponentName, arg.Element.PageName);
 }
