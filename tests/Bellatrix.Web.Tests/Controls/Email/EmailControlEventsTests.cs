@@ -20,7 +20,7 @@ namespace Bellatrix.Web.Tests.Controls;
 [Browser(BrowserType.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Email Control")]
 [AllureFeature("ControlEvents")]
-public class EmailControlEventsTests : MSTest.WebTest
+public class EmailControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().EmailPage);
 

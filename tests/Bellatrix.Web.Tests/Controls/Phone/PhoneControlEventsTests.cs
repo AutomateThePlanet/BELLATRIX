@@ -20,7 +20,7 @@ namespace Bellatrix.Web.Tests.Controls;
 [Browser(BrowserType.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Phone Control")]
 [AllureFeature("ControlEvents")]
-public class PhoneControlEventsTests : MSTest.WebTest
+public class PhoneControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().PhonePage);
 

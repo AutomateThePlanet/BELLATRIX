@@ -20,7 +20,7 @@ namespace Bellatrix.Web.Tests.Controls;
 [Browser(BrowserType.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Label Control")]
 [AllureFeature("ControlEvents")]
-public class LabelControlEventsTests : MSTest.WebTest
+public class LabelControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().LabelPage);
 

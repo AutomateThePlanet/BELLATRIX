@@ -20,7 +20,7 @@ namespace Bellatrix.Web.Tests.Controls.Element;
 [Browser(BrowserType.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Element Control")]
 [AllureFeature("ControlEvents")]
-public class ElementControlEventsTests : MSTest.WebTest
+public class ElementControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().ElementPage);
 

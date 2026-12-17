@@ -26,6 +26,8 @@
       Core
       - ConfigurationService.GetSection&lt;T&gt;(sectionName) reads a configuration section by name.
       - BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
+      Web
+      - Driver and browser cleanup only kills the chromedriver, msedgedriver, geckodriver and other drivers started by the running test process (its process tree), and nothing is killed before the first driver of the run was started. It used to kill every driver on Windows (every driver and browser started after the first driver of the run on macOS), including those of the user, other tools and parallel runs. Behaviour change: leftover drivers from an earlier crashed run are no longer swept.
       Playwright
       - Browser cleanup only kills browsers started by the running test process (its process tree). It used to kill every chrome, msedge, firefox and playwright process that started after the first browser of the run, including browsers started by the user or other tools.
       - Highlighting an element no longer leaves an inline background style on it (the computed value was written back as the original).
