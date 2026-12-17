@@ -35,7 +35,6 @@ public abstract class WebTest : NUnitBaseTest
                 ExecutionTimePlugin.Add();
                 VideoRecorderPluginConfiguration.AddNUnit();
                 ScreenshotsPluginConfiguration.AddNUnit();
-                DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
              
 
@@ -43,18 +42,14 @@ public abstract class WebTest : NUnitBaseTest
                 WebPluginsConfiguration.AddLogExecutionLifecycle();
                 WebPluginsConfiguration.AddControlDataHandlers();
                 WebPluginsConfiguration.AddValidateExtensionsBddLogging();
-                WebPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
                 WebPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
-                WebPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
                 WebPluginsConfiguration.AddElementsBddLogging();
-                WebPluginsConfiguration.AddDynamicTestCases();
                 WebPluginsConfiguration.AddHighlightComponents();
                 WebPluginsConfiguration.AddNUnitGoogleLighthouse();
                 WebPluginsConfiguration.AddJavaScriptErrorsPlugin();
                 WebPluginsConfiguration.ConfigureLLM();
 
                 APIPluginsConfiguration.AddAssertExtensionsBddLogging();
-                APIPluginsConfiguration.AddApiAssertExtensionsDynamicTestCases();
                 APIPluginsConfiguration.AddApiAuthenticationStrategies();
                 APIPluginsConfiguration.AddRetryFailedRequests();
                 APIPluginsConfiguration.AddLogExecution();

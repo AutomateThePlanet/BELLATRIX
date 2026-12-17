@@ -33,7 +33,6 @@
 		<ProjectReference Include="..\Bellatrix.AWS\Bellatrix.AWS.csproj" />
 		<ProjectReference Include="..\Bellatrix.CognitiveServices\Bellatrix.CognitiveServices.csproj" />
 		<ProjectReference Include="..\Bellatrix.Core\Bellatrix.Core.csproj" />
-		<ProjectReference Include="..\Bellatrix.DynamicTestCases\Bellatrix.DynamicTestCases.csproj" />
 		<ProjectReference Include="..\Bellatrix.ImageRecognition\Bellatrix.ImageRecognition.csproj" />
 		<ProjectReference Include="..\Bellatrix.KeyVault\Bellatrix.KeyVault.csproj" />
 		<ProjectReference Include="..\Bellatrix.Layout\Bellatrix.Layout.csproj" />

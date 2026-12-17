@@ -20,7 +20,6 @@ using Bellatrix.Api.Configuration;
 using Bellatrix.Assertions;
 using Bellatrix.AWS;
 using Bellatrix.CognitiveServices;
-using Bellatrix.DynamicTestCases;
 using Bellatrix.LLM;
 using Bellatrix.Plugins;
 using Bellatrix.Utilities;
@@ -50,7 +49,6 @@ public class App : IDisposable
     public InteractionsService Interactions => ServicesCollection.Current.Resolve<InteractionsService>();
     public CookiesService Cookies => ServicesCollection.Current.Resolve<CookiesService>();
     public ComponentCreateService Components => ServicesCollection.Current.Resolve<ComponentCreateService>();
-    public DynamicTestCasesService TestCases => ServicesCollection.Current.Resolve<DynamicTestCasesService>();
     public LighthouseService Lighthouse => ServicesCollection.Current.Resolve<LighthouseService>();
     public ComputerVision ComputerVision => ServicesCollection.Current.Resolve<ComputerVision>();
     public FormRecognizer FormRecognizer => ServicesCollection.Current.Resolve<FormRecognizer>();

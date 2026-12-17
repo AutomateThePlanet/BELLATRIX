@@ -19,7 +19,6 @@ using Bellatrix.LLM.Settings;
 using Bellatrix.LLM.Skills;
 using Bellatrix.LLM;
 using Bellatrix.Mobile.BddLogging.Android;
-using Bellatrix.Mobile.DynamicTestCases.Android;
 using Bellatrix.Mobile.EventHandlers.Android;
 using Bellatrix.Mobile.Plugins;
 using Bellatrix.Mobile.Screenshots;
@@ -56,28 +55,6 @@ public static class AndroidPluginsConfiguration
         }
     }
 
-    public static void AddDynamicTestCases()
-    {
-        var elementEventHandlers = new List<ComponentEventHandlers>
-                                   {
-                                       new DynamicTestCasesButtonEventHandlers(),
-                                       new DynamicTestCasesRadioButtonEventHandlers(),
-                                       new DynamicTestCasesCheckboxEventHandlers(),
-                                       new DynamicTestCasesToggleButtonEventHandlers(),
-                                       new DynamicTestCasesTextFieldEventHandlers(),
-                                       new DynamicTestCasesComboBoxEventHandlers(),
-                                       new DynamicTestCasesPasswordEventHandlers(),
-                                       new DynamicTestCasesImageButtonEventHandlers(),
-                                       new DynamicTestCasesSwitchEventHandlers(),
-                                       new DynamicTestCasesNumberEventHandlers(),
-                                       new DynamicTestCasesSeekBarEventHandlers(),
-                                   };
-        foreach (var elementEventHandler in elementEventHandlers)
-        {
-            elementEventHandler.SubscribeToAll();
-        }
-    }
-
     public static void AddAndroidDriverScreenshotsOnFail()
     {
         ServicesCollection.Current.RegisterType<IScreenshotEngine, AndroidDriverScreenshotEngine>();
@@ -92,22 +69,10 @@ public static class AndroidPluginsConfiguration
         bddLoggingValidateExtensions.SubscribeToAll();
     }
 
-    public static void AddValidateExtensionsDynamicTestCases()
-    {
-        var bddLoggingValidateExtensions = new DynamicTestCasesValidateExtensions();
-        bddLoggingValidateExtensions.SubscribeToAll();
-    }
-
     public static void AddLayoutAssertionExtensionsBddLogging()
     {
         var bddLoggingLayoutAssertionsExtensions = new BDDLoggingAssertionExtensionsService();
         bddLoggingLayoutAssertionsExtensions.SubscribeToAll();
-    }
-
-    public static void AddLayoutAssertionExtensionsDynamicTestCases()
-    {
-        var dynamicTestCasesLayoutAssertionsExtensions = new DynamicTestCasesAssertionExtensions();
-        dynamicTestCasesLayoutAssertionsExtensions.SubscribeToAll();
     }
 
     public static void AddLifecycle()

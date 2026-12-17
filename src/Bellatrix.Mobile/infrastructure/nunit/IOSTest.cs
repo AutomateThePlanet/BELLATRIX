@@ -34,17 +34,13 @@ public abstract class IOSTest : NUnitBaseTest
             {
                 NUnitPluginConfiguration.Add();
                 ExecutionTimePlugin.Add();
-                DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
                 VideoRecorderPluginConfiguration.AddNUnit();
                 ScreenshotsPluginConfiguration.AddNUnit();
                 IOSPluginsConfiguration.AddIOSDriverScreenshotsOnFail();
                 IOSPluginsConfiguration.AddElementsBddLogging();
-                IOSPluginsConfiguration.AddDynamicTestCases();
                 IOSPluginsConfiguration.AddValidateExtensionsBddLogging();
-                IOSPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
                 IOSPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
-                IOSPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
                 IOSPluginsConfiguration.AddLifecycle();
                 IOSPluginsConfiguration.AddLogExecutionLifecycle();
 

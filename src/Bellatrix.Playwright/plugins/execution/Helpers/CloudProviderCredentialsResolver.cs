@@ -14,7 +14,6 @@
 using System;
 using Bellatrix.KeyVault;
 using Bellatrix.Playwright.Settings;
-using Microsoft.TeamFoundation.Common;
 
 namespace Bellatrix.Playwright.Plugins.Browser;
 
@@ -38,8 +37,8 @@ public static class CloudProviderCredentialsResolver
 
     private static Tuple<string, string> GetCredentialsFromConfig()
     {
-        if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.Arguments[0].CloudGridUser.IsNullOrEmpty() ||
-            ConfigurationService.GetSection<WebSettings>().ExecutionSettings.Arguments[0].CloudGridKey.IsNullOrEmpty())
+        if (string.IsNullOrEmpty(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.Arguments[0].CloudGridUser) ||
+            string.IsNullOrEmpty(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.Arguments[0].CloudGridKey))
         {
             throw new ArgumentException($"To use grid execution you need to set environment variables called ({USER_ENVIRONMENTAL_VARIABLE} and {ACCESS_KEY_ENVIRONMENTAL_VARIABLE}) or set them in browser settings file.");
         }

@@ -12,7 +12,6 @@
 // <author>Miriam Kyoseva</author>
 // <site>https://bellatrix.solutions/</site>
 
-using Bellatrix.DynamicTestCases;
 using Bellatrix.Playwright.Services;
 
 namespace Bellatrix.Playwright;
@@ -28,5 +27,4 @@ public abstract class Page
 
     protected ComponentCreateService Element { get; }
     protected BrowserService Browser { get; }
-    protected DynamicTestCasesService TestCases => ServicesCollection.Current.Resolve<DynamicTestCasesService>();
 }
