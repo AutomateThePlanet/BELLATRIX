@@ -15,7 +15,6 @@ using System;
 using System.Collections.Generic;
 using Bellatrix.Desktop;
 using Bellatrix.Desktop.BddLogging;
-using Bellatrix.Desktop.BugReporting;
 using Bellatrix.Desktop.DynamicTestCases;
 using Bellatrix.Desktop.EventHandlers;
 using Bellatrix.Desktop.Plugins;
@@ -91,25 +90,6 @@ public static class DesktopPluginsConfiguration
         }
     }
 
-    public static void AddBugReporting()
-    {
-        var elementEventHandlers = new List<ComponentEventHandlers>()
-                                   {
-                                       new BugReportingCheckboxEventHandlers(),
-                                       new BugReportingComboBoxEventHandlers(),
-                                       new BugReportingDateEventHandlers(),
-                                       new BugReportingComponentEventHandlers(),
-                                       new BugReportingPasswordEventHandlers(),
-                                       new BugReportingTextAreaEventHandlers(),
-                                       new BugReportingTextFieldEventHandlers(),
-                                       new BugReportingTimeEventHandlers(),
-                                   };
-        foreach (var elementEventHandler in elementEventHandlers)
-        {
-            elementEventHandler.SubscribeToAll();
-        }
-    }
-
     public static void AddValidateExtensionsBddLogging()
     {
         var bddLoggingValidateExtensions = new BDDLoggingValidateExtensionsService();
@@ -122,12 +102,6 @@ public static class DesktopPluginsConfiguration
         dynamicTestCasesValidateExtensions.SubscribeToAll();
     }
 
-    public static void AddValidateExtensionsBugReporting()
-    {
-        var bugReportingValidateExtensions = new BugReportingValidateExtensions();
-        bugReportingValidateExtensions.SubscribeToAll();
-    }
-
     public static void AddLayoutAssertionExtensionsBddLogging()
     {
         var bddLoggingLayoutAssertionsExtensions = new BDDLoggingAssertionExtensionsService();
@@ -138,12 +112,6 @@ public static class DesktopPluginsConfiguration
     {
         var dynamicTestCasesLayoutAssertionsExtensions = new DynamicTestCasesAssertionExtensions();
         dynamicTestCasesLayoutAssertionsExtensions.SubscribeToAll();
-    }
-
-    public static void AddLayoutAssertionExtensionsBugReporting()
-    {
-        var bugReportingLayoutAssertionsExtensions = new BugReportingAssertionExtensions();
-        bugReportingLayoutAssertionsExtensions.SubscribeToAll();
     }
 
     public static void ConfigureLLM()

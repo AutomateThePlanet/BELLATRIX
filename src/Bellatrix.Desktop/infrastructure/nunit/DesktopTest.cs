@@ -36,19 +36,15 @@ public abstract class DesktopTest : NUnitBaseTest
                 ScreenshotsPluginConfiguration.AddNUnit();
                 DynamicTestCasesPlugin.Add();
                 AllurePlugin.Add();
-                BugReportingPlugin.Add();
                 DesktopPluginsConfiguration.AddLifecycle();
                 DesktopPluginsConfiguration.AddLogExecutionLifecycle();
                 DesktopPluginsConfiguration.AddVanillaWebDriverScreenshotsOnFail();
                 DesktopPluginsConfiguration.AddElementsBddLogging();
                 DesktopPluginsConfiguration.AddDynamicTestCases();
-                DesktopPluginsConfiguration.AddBugReporting();
                 DesktopPluginsConfiguration.AddValidateExtensionsBddLogging();
                 DesktopPluginsConfiguration.AddValidateExtensionsDynamicTestCases();
-                DesktopPluginsConfiguration.AddValidateExtensionsBugReporting();
                 DesktopPluginsConfiguration.AddLayoutAssertionExtensionsBddLogging();
                 DesktopPluginsConfiguration.AddLayoutAssertionExtensionsDynamicTestCases();
-                DesktopPluginsConfiguration.AddLayoutAssertionExtensionsBugReporting();
                 DesktopPluginsConfiguration.ConfigureLLM();
 
                 SmartFailureAnalysisPlugin.Add();

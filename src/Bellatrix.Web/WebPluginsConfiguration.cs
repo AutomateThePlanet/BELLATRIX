@@ -103,12 +103,6 @@ public static class WebPluginsConfiguration
         dynamicTestCasesValidateExtensions.SubscribeToAll();
     }
 
-    public static void AddValidateExtensionsBugReporting()
-    {
-        var bugReportingValidateExtensions = new BugReportingValidateExtensionsEventHandlers();
-        bugReportingValidateExtensions.SubscribeToAll();
-    }
-
     public static void AddLayoutAssertionExtensionsBddLogging()
     {
         var bddLoggingLayoutAssertionsExtensions = new BDDLoggingAssertionExtensionsService();
@@ -119,12 +113,6 @@ public static class WebPluginsConfiguration
     {
         var dynamicTestCasesLayoutAssertionsExtensions = new DynamicTestCasesAssertionExtensions();
         dynamicTestCasesLayoutAssertionsExtensions.SubscribeToAll();
-    }
-
-    public static void AddLayoutAssertionExtensionsBugReporting()
-    {
-        var bugReportingLayoutAssertionsExtensions = new BugReportingAssertionExtensions();
-        bugReportingLayoutAssertionsExtensions.SubscribeToAll();
     }
 
     public static void AddElementsBddLogging()
@@ -180,35 +168,6 @@ public static class WebPluginsConfiguration
                                        new DynamicTestCasesTimeEventHandlers(),
                                        new DynamicTestCasesUrlEventHandlers(),
                                        new DynamicTestCasesWeekEventHandlers(),
-                                   };
-        foreach (var elementEventHandler in elementEventHandlers)
-        {
-            elementEventHandler.SubscribeToAll();
-        }
-    }
-
-    public static void AddBugReporting()
-    {
-        var elementEventHandlers = new List<ComponentEventHandlers>()
-                                   {
-                                       new BugReportingTextFieldEventHandlers(),
-                                       new BugReportingDateEventHandlers(),
-                                       new BugReportingColorEventHandlers(),
-                                       new BugReportingCheckboxEventHandlers(),
-                                       new BugReportingDateTimeLocalEventHandlers(),
-                                       new BugReportingElementEventHandlers(),
-                                       new BugReportingEmailEventHandlers(),
-                                       new BugReportingInputFileEventHandlers(),
-                                       new BugReportingNumberEventHandlers(),
-                                       new BugReportingPasswordEventHandlers(),
-                                       new BugReportingPhoneEventHandlers(),
-                                       new BugReportingRangeEventHandlers(),
-                                       new BugReportingSearchEventHandlers(),
-                                       new BugReportingSelectEventHandlers(),
-                                       new BugReportingTextAreaEventHandlers(),
-                                       new BugReportingTimeEventHandlers(),
-                                       new BugReportingUrlEventHandlers(),
-                                       new BugReportingWeekEventHandlers(),
                                    };
         foreach (var elementEventHandler in elementEventHandlers)
         {
