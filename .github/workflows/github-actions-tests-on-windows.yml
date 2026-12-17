@@ -18,15 +18,12 @@ name: Tests on Windows
 # - templates/*GettingStarted (Web, Playwright, API) and templates/Bellatrix.Web.Tests, templates/Bellatrix.API.Tests:
 #   project templates; the Web and Playwright ones test the live site https://demos.bellatrix.solutions/.
 # - src/Bellatrix.DynamicTestCases: needs an external test case management system.
-# - src/Bellatrix.Playwright.Tests: 343 of 937 CI tests failed on the runner (2026-12-14). Most failures cascade from
-#   static component event handlers of one test class still firing in other classes (e.g. an AnchorControlEventsTests
-#   handler failing inside DateControlEventsTests), plus attribute reads (readonly, required, wrap, spellcheck) that
-#   return empty. Needs its own triage before it can gate pull requests.
 # - Web and Playwright classes that open live sites (demos.bellatrix.solutions and others), excluded by name in
-#   LIVE_SITE_TESTS (apply it to the Playwright project too if it is added back): CaptureHttpTrafficTests,
+#   LIVE_SITE_TESTS (applied to both the Web and the Playwright project): CaptureHttpTrafficTests,
 #   CommonControlsTests, FullPageScreenshotsOnFailTests, TestWorkflowHooksTests, VideoRecordingTests.
 #
 # Run here: tests/Bellatrix.Web.Tests, Selenium with headed Edge on the runner's desktop session, local test pages;
+# src/Bellatrix.Playwright.Tests, Playwright with the Chrome and Edge installed on the runner (no browser download), local test pages;
 # tests/Bellatrix.API.Tests, against the MediaStore test API (Bellatrix.API.DemoApps, net6.0) that the test assembly
 # starts on http://localhost:60715.
 
@@ -56,6 +53,9 @@ jobs:
       - name: Web tests (Selenium, Edge, local test pages)
         if: success() || failure()
         run: dotnet test tests/Bellatrix.Web.Tests/Bellatrix.Web.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine$env:LIVE_SITE_TESTS"
+      - name: Playwright tests (Chrome and Edge, local test pages)
+        if: success() || failure()
+        run: dotnet test src/Bellatrix.Playwright.Tests/Bellatrix.Playwright.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine$env:LIVE_SITE_TESTS"
       - name: API tests (local MediaStore test API)
         if: success() || failure()
         run: dotnet test tests/Bellatrix.API.Tests/Bellatrix.API.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine"
