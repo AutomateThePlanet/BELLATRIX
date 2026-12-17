@@ -25,6 +25,8 @@
       Core
       - ConfigurationService.GetSection&lt;T&gt;(sectionName) reads a configuration section by name.
       - BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
+      Playwright
+      - Browser cleanup only kills browsers started by the running test process (its process tree). It used to kill every chrome, msedge, firefox and playwright process that started after the first browser of the run, including browsers started by the user or other tools.
       Packages
       - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 113.1.0, System.Drawing.Common 10.0.3.
       Key Vault
