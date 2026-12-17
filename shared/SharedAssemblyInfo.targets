@@ -22,6 +22,7 @@
       - Optional executionSettings.maximizeOnStart maximizes the application window after start (off by default).
       API
       - Optional apiSettings.ignoreCertificateErrors to accept self-signed certificates, e.g. in local environments (off by default).
+      - BDD logging of API assertions no longer throws when an asserted value (response content, header, cookie) contains braces.
       Core
       - ConfigurationService.GetSection&lt;T&gt;(sectionName) reads a configuration section by name.
       - BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
