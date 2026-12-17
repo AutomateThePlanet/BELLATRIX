@@ -314,9 +314,21 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
         }
     }
 
+    /// <summary>
+    /// Reads the value the way WebDriver does (and the Selenium based Component does): the current value of the DOM property of the same name when the
+    /// element has a simple one (value after typing, rows and cols defaults, href, ...), "true" or null for a boolean property, otherwise the markup attribute.
+    /// Playwright's own GetAttribute, which returns only the markup attribute, is still available through WrappedElement.GetAttribute.
+    /// </summary>
     public string GetAttribute(string name)
     {
-        return WrappedElement.GetAttribute(name);
+        return WrappedElement.Evaluate<string>(
+            @"(element, name) => {
+                const value = element[name];
+                if (typeof value === 'boolean') return value ? 'true' : null;
+                if (value === undefined || value === null || typeof value === 'object' || typeof value === 'function') return element.getAttribute(name);
+                return String(value);
+            }",
+            name);
     }
 
     public void ScrollToVisible()
