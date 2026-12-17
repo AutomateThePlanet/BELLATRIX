@@ -197,12 +197,12 @@ public partial class Component
 
     internal bool GetReadonlyAttribute()
     {
-        return !string.IsNullOrEmpty(GetAttribute("readonly"));
+        return GetAttribute("readonly") != null;
     }
 
     internal bool GetRequiredAttribute()
     {
-        return !string.IsNullOrEmpty(GetAttribute("required"));
+        return GetAttribute("required") != null;
     }
 
     internal string GetList()

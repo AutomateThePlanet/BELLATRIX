@@ -34,7 +34,7 @@ public static class ElementHighlighter
         try
         {
             var javaScriptService = ServicesCollection.Current.Resolve<JavaScriptService>();
-            var originalElementBorder = javaScriptService.Execute("el => window.getComputedStyle(el).getPropertyValue('background')", webElement);
+            var originalElementBorder = javaScriptService.Execute("el => el.style.background", webElement);
             javaScriptService.Execute($"el => el.style.background='{color}';", webElement);
             if (waitBeforeUnhighlightMilliseconds >= 0)
             {
