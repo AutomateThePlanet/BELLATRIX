@@ -18,5 +18,5 @@ namespace Bellatrix.Web.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingPhoneEventHandlers : PhoneEventHandlers
 {
-    protected override void SettingPhoneEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Type '{arg.ActionValue}' into {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void SettingPhoneEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Type '{0}' into {1}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 }

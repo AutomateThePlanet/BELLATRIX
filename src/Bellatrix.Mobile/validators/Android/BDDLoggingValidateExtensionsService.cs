@@ -18,33 +18,33 @@ namespace Bellatrix.Mobile.Android;
 
 public class BDDLoggingValidateExtensionsService : ValidateExtensionsEventHandlers
 {
-    protected override void ValidatedIsVisibleEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is visible");
+    protected override void ValidatedIsVisibleEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is visible", arg.Element.ComponentName);
 
-    protected override void ValidatedIsNotVisibleEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is NOT visible");
+    protected override void ValidatedIsNotVisibleEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is NOT visible", arg.Element.ComponentName);
 
-    protected override void ValidatedTimeIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} time is '{arg.ActionValue}'");
+    protected override void ValidatedTimeIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} time is '{1}'", arg.Element.ComponentName, arg.ActionValue);
 
-    protected override void ValidatedTextIsNotSetEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} text is NULL");
+    protected override void ValidatedTextIsNotSetEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} text is NULL", arg.Element.ComponentName);
 
-    protected override void ValidatedTextIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} text is '{arg.ActionValue}'");
+    protected override void ValidatedTextIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} text is '{1}'", arg.Element.ComponentName, arg.ActionValue);
 
-    protected override void ValidatedIsSelectedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is selected");
+    protected override void ValidatedIsSelectedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is selected", arg.Element.ComponentName);
 
-    protected override void ValidatedIsNotSelectedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is NOT selected");
+    protected override void ValidatedIsNotSelectedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is NOT selected", arg.Element.ComponentName);
 
-    protected override void ValidatedIsDisabledEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is disabled");
+    protected override void ValidatedIsDisabledEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is disabled", arg.Element.ComponentName);
 
-    protected override void ValidatedIsNotDisabledEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is NOT disabled");
+    protected override void ValidatedIsNotDisabledEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is NOT disabled", arg.Element.ComponentName);
 
-    protected override void ValidatedDateIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} date is '{arg.ActionValue}'");
+    protected override void ValidatedDateIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} date is '{1}'", arg.Element.ComponentName, arg.ActionValue);
 
-    protected override void ValidatedIsCheckedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is checked");
+    protected override void ValidatedIsCheckedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is checked", arg.Element.ComponentName);
 
-    protected override void ValidatedIsNotCheckedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is NOT checked");
+    protected override void ValidatedIsNotCheckedEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is NOT checked", arg.Element.ComponentName);
 
-    protected override void ValidatedIsOnEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is ON");
+    protected override void ValidatedIsOnEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is ON", arg.Element.ComponentName);
 
-    protected override void ValidatedIsOffEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} is OFF");
+    protected override void ValidatedIsOffEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} is OFF", arg.Element.ComponentName);
 
-    protected override void ValidatedNumberIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation($"Validate {arg.Element.ComponentName} number is '{arg.ActionValue}'");
+    protected override void ValidatedNumberIsEventHandler(object sender, ComponentActionEventArgs<AppiumElement> arg) => Logger.LogInformation("Validate {0} number is '{1}'", arg.Element.ComponentName, arg.ActionValue);
 }

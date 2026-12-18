@@ -18,5 +18,5 @@ namespace Bellatrix.Web.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingTextAreaEventHandlers : TextAreaEventHandlers
 {
-    protected override void SettingTextEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Type '{arg.ActionValue}' into {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void SettingTextEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Type '{0}' into {1}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 }

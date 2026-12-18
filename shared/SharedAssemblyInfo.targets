@@ -23,6 +23,8 @@
       API
       - Optional apiSettings.ignoreCertificateErrors to accept self-signed certificates, e.g. in local environments (off by default).
       - BDD logging of API assertions no longer throws when an asserted value (response content, header, cookie) contains braces.
+      BDD logging
+      - The Web, Desktop and Mobile BDD logging no longer throws a FormatException when a logged value (component name, page name, typed or asserted value, exception message) contains braces: the values are passed to the logger as format arguments instead of being written into the format string.
       Core
       - ConfigurationService.GetSection&lt;T&gt;(sectionName) reads a configuration section by name.
       - BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
