@@ -22,5 +22,9 @@ public class SelfHealingLocatorEntry
     public string AppLocation { get; set; } = string.Empty;
     public string ValidLocator { get; set; } = string.Empty;
     public string ViewSummary { get; set; } = string.Empty;
+    // The locator-snapshot line and the collector record of the element the locator found last, and the candidates known for it.
+    public string ElementLine { get; set; } = string.Empty;
+    public string ElementRecordJson { get; set; } = string.Empty;
+    public string CandidatesJson { get; set; } = string.Empty;
     public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
 }

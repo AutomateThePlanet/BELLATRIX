@@ -29,7 +29,9 @@ using Bellatrix.CognitiveServices;
 using Bellatrix.Playwright.SyncPlaywright.Element;
 using Bellatrix.Playwright.Components;
 using Bellatrix.LLM;
+using Bellatrix.LLM.Locators;
 using Bellatrix.LLM.Settings;
+using Bellatrix.LLM.Snapshots.Lines;
 
 
 namespace Bellatrix.Playwright;
@@ -116,8 +118,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
 
             if (_llmSettings != null && _llmSettings.EnableSelfHealing)
             {
-                var snapshot = _viewSnapshotProvider.GetLocatorSnapshot();
-                LocatorSelfHealingService.SaveWorkingLocator(By.ToString(), snapshot, WrappedBrowser.CurrentPage.Url);
+                SaveResolvedElement(element);
             }
 
             return element;
@@ -137,14 +138,14 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
                 throw new TimeoutException($"Element not found: {By?.Value}", ex);
             }
 
-            var snapshot = _viewSnapshotProvider.GetLocatorSnapshot();
-            var healedLocator = LocatorSelfHealingService.TryHeal(By.ToString(), snapshot, WrappedBrowser.CurrentPage.Url);
+            var snapshot = _viewSnapshotProvider.GetLocatorSnapshotData() ?? LocatorSnapshotData.FromText(_viewSnapshotProvider.GetLocatorSnapshot());
+            var healed = LocatorHealing.Heal(By.ToString(), WrappedBrowser.CurrentPage.Url, snapshot, new LLM.PlaywrightLocatorProbe(WrappedBrowser.CurrentPage));
 
-            if (!string.IsNullOrWhiteSpace(healedLocator))
+            if (healed.Count > 0)
             {
                 try
                 {
-                    return new FindXpathStrategy(healedLocator).Resolve(WrappedBrowser.CurrentPage);
+                    return FindShadowPathStrategy.From(healed[0]).Resolve(WrappedBrowser.CurrentPage);
                 }
                 catch
                 {
@@ -153,6 +154,28 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
             }
 
             throw new InvalidOperationException($"Original and healed locators failed: {By.Value}", ex);
+        }
+    }
+
+    // Saves what the element looks like (the collector's record of it), so a later break of its locator can be healed from a small diff.
+    private void SaveResolvedElement(WebElement element)
+    {
+        try
+        {
+            if (!element.IsPresent)
+            {
+                return;
+            }
+
+            var json = element.First.Evaluate<string>(LocatorProbeScript.ElementRecordFunction);
+            if (!string.IsNullOrEmpty(json))
+            {
+                LocatorSelfHealingService.SaveElement(By.ToString(), WrappedBrowser.CurrentPage.Url, LocatorSnapshotData.LineOf(RawElementRecord.ParseOne(json)), json);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("⚠️ Could not save the element for self-healing: {0}", ex.Message);
         }
     }
 

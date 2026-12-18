@@ -64,7 +64,7 @@ public class LocatorCacheDbContext : DbContext
             .ValueGeneratedOnAdd();
 
         modelBuilder.Entity<LocatorCacheEntry>()
-            .HasIndex(e => new { e.Project, e.Instruction })
+            .HasIndex(e => new { e.Project, e.AppLocation, e.Instruction })
             .IsUnique();
 
         modelBuilder.Entity<SelfHealingLocatorEntry>()
