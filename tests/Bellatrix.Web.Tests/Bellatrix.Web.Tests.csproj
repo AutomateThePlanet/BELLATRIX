@@ -20,6 +20,10 @@
     <PackageReference Include="System.Security.Permissions" Version="10.0.1" />
     <PackageReference Include="Unity" Version="5.11.10" />
     <PackageReference Include="Selenium.WebDriver.MSEdgeDriver" Version="141.0.3537.71" />
+    <!-- 10.0.1 matches the EF Core version of Bellatrix.LLM. Test database for the LLM cache tests. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
+    <!-- Microsoft.EntityFrameworkCore.Sqlite 10.0.1 brings SQLitePCLRaw 2.1.11 (GHSA-2m69-gcr7-jv3q, fixed in 2.1.13). -->
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
   </ItemGroup>
 
   <ItemGroup>

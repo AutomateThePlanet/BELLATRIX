@@ -27,17 +27,6 @@ namespace Bellatrix.LLM;
 /// </summary>
 public static class SmartFailureAnalyzer
 {
-    private static readonly LocatorCacheDbContext _db;
-    private static readonly string _project;
-
-    static SmartFailureAnalyzer()
-    {
-        var settings = ConfigurationService.GetSection<LargeLanguageModelsSettings>();
-        var connectionString = SecretsResolver.GetSecret(() => settings.LocalCacheConnectionString);
-        _db = new LocatorCacheDbContext(connectionString);
-        _project = settings.LocalCacheProjectName;
-    }
-
     /// <summary>
     /// Saves a successful test execution to the local cache database, after filtering the log.
     /// </summary>
@@ -53,11 +42,12 @@ public static class SmartFailureAnalyzer
             ExecutionTime = DateTime.UtcNow,
             BddLog = cleaned,
             PageSummaryJson = summaryJson,
-            Project = _project,
+            Project = LocatorCacheDb.Project,
         };
 
-        _db.SmartTestExecutions.Add(entry);
-        _db.SaveChanges();
+        using var db = LocatorCacheDb.Create();
+        db.SmartTestExecutions.Add(entry);
+        db.SaveChanges();
     }
 
     /// <summary>
@@ -72,7 +62,8 @@ public static class SmartFailureAnalyzer
     /// <returns>A string containing the AI-generated diagnosis and recommendations.</returns>
     public static string Diagnose(string testName, string exceptionDetails, string currentLog, string currentSummary, string screenshotFilePath)
     {
-        var lastPass = _db.SmartTestExecutions
+        using var db = LocatorCacheDb.Create();
+        var lastPass = db.SmartTestExecutions
             .Where(x => x.TestFullName == testName)
             .OrderByDescending(x => x.ExecutionTime)
             .FirstOrDefault();

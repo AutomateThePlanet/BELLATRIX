@@ -14,9 +14,8 @@
 // <note>This file is part of an academic research project exploring autonomous test agents using LLMs and Semantic Kernel.
 // The architecture and agent logic are original contributions by Anton Angelov, forming the foundation for a PhD dissertation.
 // Please cite or credit appropriately if reusing in academic or commercial work.</note>
-using Bellatrix.KeyVault;
 using Bellatrix.LLM.Cache;
-using Bellatrix.LLM.Settings;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Concurrent;
 
 namespace Bellatrix.LLM;
@@ -25,50 +24,65 @@ public static class LocatorCacheService
     // In-memory cache for selectors. Key is a composite: {location}|{instruction}
     private static readonly ConcurrentDictionary<string, string> _cache = new();
 
-    // Project name (to support scoping and multi-project setups)
-    private static readonly string _project;
+    private static readonly object _loadLock = new();
 
-    // EF DbContext for persistent locator cache (can be null if DB unavailable)
-    private static readonly LocatorCacheDbContext _db;
+    // The storage generation the in-memory cache was loaded for (see LocatorCacheDb.Configure).
+    private static int _loadedGeneration = -1;
 
     // Flag that disables DB calls if connection fails, so tests never fail due to DB outage
-    private static bool _dbAvailable = true;
+    private static volatile bool _dbAvailable = true;
 
-    // Static constructor runs once on first use. Attempts to initialize cache DB and fill in-memory cache.
-    static LocatorCacheService()
+    // Loads the entries of the project from the DB once (per storage), thread safe. Every DB operation uses its own short-lived context.
+    // If the DB is down, only warn; continue using in-memory cache (never fail test).
+    private static void EnsureLoaded()
     {
-        try
+        if (_loadedGeneration == LocatorCacheDb.Generation)
         {
-            // Read settings and secrets for DB connection
-            var settings = ConfigurationService.GetSection<LargeLanguageModelsSettings>();
-            var connectionString = SecretsResolver.GetSecret(() => settings.LocalCacheConnectionString);
-            _db = new LocatorCacheDbContext(connectionString);
-            _project = settings.LocalCacheProjectName;
-
-            // Read all entries from DB for this project and preload in-memory cache
-            var entries = _db.LocatorCache
-                .Where(x => x.Project == _project)
-                .ToList();
-
-            foreach (var entry in entries)
-            {
-                _cache.TryAdd($"{entry.AppLocation}|{entry.Instruction}", entry.XPath);
-            }
+            return;
         }
-        catch (Exception ex)
+
+        lock (_loadLock)
         {
-            _dbAvailable = false;
-            // If DB is down, only warn; continue using in-memory cache (never fail test)
-            Logger.LogWarning($"⚠️ WARNING! [LocatorCacheService] Cache DB unavailable. Running in in-memory mode. Details: {ex.Message}");
+            if (_loadedGeneration == LocatorCacheDb.Generation)
+            {
+                return;
+            }
+
+            _cache.Clear();
+            _dbAvailable = true;
+
+            try
+            {
+                var project = LocatorCacheDb.Project;
+                using var db = LocatorCacheDb.Create();
+
+                // Read all entries from DB for this project and preload in-memory cache
+                var entries = db.LocatorCache
+                    .Where(x => x.Project == project)
+                    .ToList();
+
+                foreach (var entry in entries)
+                {
+                    _cache.TryAdd($"{entry.AppLocation}|{entry.Instruction}", entry.XPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                _dbAvailable = false;
+                Logger.LogWarning("⚠️ WARNING! [LocatorCacheService] Cache DB unavailable. Running in in-memory mode. Details: {0}", ex.Message);
+            }
+
+            _loadedGeneration = LocatorCacheDb.Generation;
         }
     }
 
     /// <summary>
     /// Retrieves a cached XPath selector (from in-memory cache only).
-    /// DB is not queried at runtime for reads; only at startup.
+    /// DB is not queried at runtime for reads; only when the cache is first used.
     /// </summary>
     public static string TryGetCached(string location, string instruction)
     {
+        EnsureLoaded();
         var key = $"{location}|{instruction}";
         return _cache.TryGetValue(key, out var xpath) ? xpath : null;
     }
@@ -79,6 +93,7 @@ public static class LocatorCacheService
     /// </summary>
     public static void Remove(string location, string instruction)
     {
+        EnsureLoaded();
         var key = $"{location}|{instruction}";
         _cache.TryRemove(key, out _);
 
@@ -86,20 +101,22 @@ public static class LocatorCacheService
         {
             try
             {
-                var dbEntry = _db.LocatorCache.FirstOrDefault(x =>
-                    x.Project == _project && x.AppLocation == location && x.Instruction == instruction);
+                var project = LocatorCacheDb.Project;
+                using var db = LocatorCacheDb.Create();
+                var dbEntry = db.LocatorCache.FirstOrDefault(x =>
+                    x.Project == project && x.AppLocation == location && x.Instruction == instruction);
 
                 if (dbEntry != null)
                 {
-                    _db.LocatorCache.Remove(dbEntry);
-                    _db.SaveChanges();
+                    db.LocatorCache.Remove(dbEntry);
+                    db.SaveChanges();
                 }
             }
             catch (Exception ex)
             {
                 _dbAvailable = false;
                 // Logs only, does NOT throw, keeps test running
-                Logger.LogWarning($"⚠️ WARNING! [LocatorCacheService] Failed to remove from DB. Details: {ex.Message}");
+                Logger.LogWarning("⚠️ WARNING! [LocatorCacheService] Failed to remove from DB. Details: {0}", ex.Message);
             }
         }
     }
@@ -111,6 +128,7 @@ public static class LocatorCacheService
     /// </summary>
     public static void Update(string location, string instruction, string xpath)
     {
+        EnsureLoaded();
         var key = $"{location}|{instruction}";
         _cache[key] = xpath;
 
@@ -118,34 +136,50 @@ public static class LocatorCacheService
         {
             try
             {
-                var existing = _db.LocatorCache.FirstOrDefault(x =>
-                    x.Project == _project && x.AppLocation == location && x.Instruction == instruction);
-
-                if (existing != null)
+                try
                 {
-                    existing.XPath = xpath;
-                    existing.LastValidated = DateTime.UtcNow;
-                    _db.LocatorCache.Update(existing);
+                    Upsert(location, instruction, xpath);
                 }
-                else
+                catch (DbUpdateException)
                 {
-                    var entry = new LocatorCacheEntry
-                    {
-                        Project = _project,
-                        AppLocation = location,
-                        Instruction = instruction,
-                        XPath = xpath
-                    };
-                    _db.LocatorCache.Add(entry);
+                    // Another thread inserted the same key between the lookup and the insert (unique index): update it instead.
+                    Upsert(location, instruction, xpath);
                 }
-                _db.SaveChanges();
             }
             catch (Exception ex)
             {
                 _dbAvailable = false;
-                Logger.LogWarning($"⚠️ WARNING! [LocatorCacheService] Failed to update DB. Details: {ex.Message}");
+                Logger.LogWarning("⚠️ WARNING! [LocatorCacheService] Failed to update DB. Details: {0}", ex.Message);
             }
         }
+    }
+
+    private static void Upsert(string location, string instruction, string xpath)
+    {
+        var project = LocatorCacheDb.Project;
+        using var db = LocatorCacheDb.Create();
+        var existing = db.LocatorCache.FirstOrDefault(x =>
+            x.Project == project && x.AppLocation == location && x.Instruction == instruction);
+
+        if (existing != null)
+        {
+            existing.XPath = xpath;
+            existing.LastValidated = DateTime.UtcNow;
+            db.LocatorCache.Update(existing);
+        }
+        else
+        {
+            var entry = new LocatorCacheEntry
+            {
+                Project = project,
+                AppLocation = location,
+                Instruction = instruction,
+                XPath = xpath
+            };
+            db.LocatorCache.Add(entry);
+        }
+
+        db.SaveChanges();
     }
 
     /// <summary>
@@ -154,42 +188,37 @@ public static class LocatorCacheService
     /// </summary>
     public static void RemoveAllLocators()
     {
+        EnsureLoaded();
         _cache.Clear();
 
         if (_dbAvailable)
         {
             try
             {
-                var allEntries = _db.LocatorCache
-                    .Where(x => x.Project == _project)
+                var project = LocatorCacheDb.Project;
+                using var db = LocatorCacheDb.Create();
+                var allEntries = db.LocatorCache
+                    .Where(x => x.Project == project)
                     .ToList();
 
                 if (allEntries.Count > 0)
                 {
-                    _db.LocatorCache.RemoveRange(allEntries);
-                    _db.SaveChanges();
+                    db.LocatorCache.RemoveRange(allEntries);
+                    db.SaveChanges();
                 }
             }
             catch (Exception ex)
             {
                 _dbAvailable = false;
-                Logger.LogWarning($"⚠️ WARNING! [LocatorCacheService] Failed to clear DB. Details: {ex.Message}");
+                Logger.LogWarning("⚠️ WARNING! [LocatorCacheService] Failed to clear DB. Details: {0}", ex.Message);
             }
         }
     }
 
     /// <summary>
-    /// Disposes the DB context. Logs and swallows any exceptions.
+    /// Kept for compatibility. Every operation disposes its own DB context, so there is nothing to release.
     /// </summary>
     public static void Dispose()
     {
-        try
-        {
-            _db?.Dispose();
-        }
-        catch (Exception ex)
-        {
-            Logger.LogWarning($"⚠️ WARNING! [LocatorCacheService] Error on dispose. Details: {ex.Message}");
-        }
     }
 }

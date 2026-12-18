@@ -39,6 +39,9 @@
       - Component.GetAttribute returns what WebDriver returns (the live DOM property such as the value after typing, the default size, rows or cols, "true" or null for a boolean property, otherwise the attribute), as the Selenium based Component does. WrappedElement.GetAttribute still returns only the markup attribute. Anchor.Href is null when the anchor has no href.
       - A WebElement locator that matches several elements no longer behaves as if it matched one: CreateAll*, GetAllOptions, Count, Nth, Last and AllInnerTexts returned at most the first element since the single-match fix.
       - Microsoft.Playwright 1.66.0 (was 1.57.0). The options parameter of BrowserContext.ExposeBinding and BrowserPage.ExposeBinding was removed because Playwright removed its Handle option.
+      LLM
+      - The local locator cache, the self-healing and the failure analysis services are safe for parallel tests: every operation uses its own database context instead of one shared static context.
+      - The Semantic Kernel plugins of the Web, Playwright, Desktop and Mobile plugin configurations are imported into the kernel of every thread that uses the LLM features, not only the thread that configured them. They are registered with SemanticKernelService.RegisterPlugin; the kernel of a thread is created when it is first used.
       Packages
       - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 114.1.0, System.Drawing.Common 10.0.3.
       Key Vault

@@ -28,12 +28,82 @@ public class SemanticKernelService
     private static readonly ThreadLocal<IKernelMemory> _memory = new();
     private static readonly ThreadLocal<ConcurrentDictionary<string, string>> _locatorCache = new(() => new ConcurrentDictionary<string, string>());
 
+    // Plugins registered by the *PluginsConfiguration classes. Every thread has its own kernel, so each kernel imports them itself.
+    private static readonly object _pluginsLock = new();
+    private static readonly List<(string Name, Func<object> Factory)> _plugins = new();
+    private static readonly ThreadLocal<int> _importedPlugins = new(() => 0);
+
+    // The kernel generation a thread's kernel was built for (see KernelFactory).
+    private static int _kernelGeneration;
+    private static readonly ThreadLocal<int> _threadKernelGeneration = new(() => 0);
+    private static Func<Kernel>? _kernelFactory;
+
+    /// <summary>
+    /// Replaces how each thread's kernel is built (custom setup, tests with a stub chat completion service). Null (the default) builds it
+    /// from the LargeLanguageModelsSettings. Threads rebuild their kernel after it changes.
+    /// </summary>
+    public static Func<Kernel>? KernelFactory
+    {
+        get => _kernelFactory;
+        set
+        {
+            _kernelFactory = value;
+            Interlocked.Increment(ref _kernelGeneration);
+        }
+    }
+
+    /// <summary>
+    /// Registers a plugin for the kernel of every thread: each thread imports it the next time it reads <see cref="Kernel"/>.
+    /// Registering a name twice keeps the first registration.
+    /// </summary>
+    public static void RegisterPlugin(string name, Func<object> factory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(factory);
+        lock (_pluginsLock)
+        {
+            if (_plugins.All(x => x.Name != name))
+            {
+                _plugins.Add((name, factory));
+            }
+        }
+    }
+
     public static Kernel Kernel
     {
         get
         {
             EnsureInitialized();
-            return _kernel.Value!;
+            var kernel = _kernel.Value;
+            if (kernel != null)
+            {
+                ImportRegisteredPlugins(kernel);
+            }
+
+            return kernel!;
+        }
+    }
+
+    private static void ImportRegisteredPlugins(Kernel kernel)
+    {
+        (string Name, Func<object> Factory)[] pending;
+        lock (_pluginsLock)
+        {
+            if (_importedPlugins.Value >= _plugins.Count)
+            {
+                return;
+            }
+
+            pending = _plugins.Skip(_importedPlugins.Value).ToArray();
+            _importedPlugins.Value = _plugins.Count;
+        }
+
+        foreach (var (name, factory) in pending)
+        {
+            if (!kernel.Plugins.TryGetPlugin(name, out _))
+            {
+                kernel.ImportPluginFromObject(factory(), name);
+            }
         }
     }
 
@@ -50,6 +120,21 @@ public class SemanticKernelService
 
     private static void EnsureInitialized()
     {
+        var generation = Volatile.Read(ref _kernelGeneration);
+        if (_threadKernelGeneration.Value != generation)
+        {
+            _kernel.Value = null!;
+            _importedPlugins.Value = 0;
+            _threadKernelGeneration.Value = generation;
+        }
+
+        var factory = _kernelFactory;
+        if (factory != null)
+        {
+            _kernel.Value ??= factory();
+            return;
+        }
+
         if (_kernel.Value != null && _memory.Value != null)
             return;
 

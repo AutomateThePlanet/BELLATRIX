@@ -163,11 +163,11 @@ public static class IOSPluginsConfiguration
         {
             var settings = ConfigurationService.GetSection<LargeLanguageModelsSettings>();
 
-            SemanticKernelService.Kernel.ImportPluginFromObject(new IOSLocatorSkill(), nameof(IOSLocatorSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new AssertionSkill(), nameof(AssertionSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new IOSPageObjectSummarizerSkill(), nameof(IOSPageObjectSummarizerSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new LocatorMapperSkill(), nameof(LocatorMapperSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new FailureAnalyzerSkill(), nameof(FailureAnalyzerSkill));
+            SemanticKernelService.RegisterPlugin(nameof(IOSLocatorSkill), () => new IOSLocatorSkill());
+            SemanticKernelService.RegisterPlugin(nameof(AssertionSkill), () => new AssertionSkill());
+            SemanticKernelService.RegisterPlugin(nameof(IOSPageObjectSummarizerSkill), () => new IOSPageObjectSummarizerSkill());
+            SemanticKernelService.RegisterPlugin(nameof(LocatorMapperSkill), () => new LocatorMapperSkill());
+            SemanticKernelService.RegisterPlugin(nameof(FailureAnalyzerSkill), () => new FailureAnalyzerSkill());
 
             // index all page objects:
             if (settings.ShouldIndexPageObjects)

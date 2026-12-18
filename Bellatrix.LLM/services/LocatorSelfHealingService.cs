@@ -14,9 +14,8 @@
 // <note>This file is part of an academic research project exploring autonomous test agents using LLMs and Semantic Kernel.
 // The architecture and agent logic are original contributions by Anton Angelov, forming the foundation for a PhD dissertation.
 // Please cite or credit appropriately if reusing in academic or commercial work.</note>
-using Bellatrix.KeyVault;
 using Bellatrix.LLM.Cache;
-using Bellatrix.LLM.Settings;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.SemanticKernel;
 
 namespace Bellatrix.LLM;
@@ -27,20 +26,6 @@ namespace Bellatrix.LLM;
 /// </summary>
 public static class LocatorSelfHealingService
 {
-    private static readonly LocatorCacheDbContext _db;
-    private static readonly string _project;
-
-    /// <summary>
-    /// Static constructor initializes the local cache database context and project name from configuration and secrets.
-    /// </summary>
-    static LocatorSelfHealingService()
-    {
-        var settings = ConfigurationService.GetSection<LargeLanguageModelsSettings>();
-        var connectionString = SecretsResolver.GetSecret(() => settings.LocalCacheConnectionString);
-        _db = new LocatorCacheDbContext(connectionString);
-        _project = settings.LocalCacheProjectName;
-    }
-
     /// <summary>
     /// Attempts to heal a failing locator by leveraging AI and previously cached locator data.
     /// The method queries the local cache for a known valid locator matching the failing one and, if found,
@@ -56,13 +41,18 @@ public static class LocatorSelfHealingService
     /// </returns>
     public static string TryHeal(string failingLocator, string newestVersionViewSummary, string appLocation = "")
     {
-        var known = _db.SelfHealingLocators.FirstOrDefault(x =>
-            x.Project == _project && x.AppLocation == appLocation &&
-            x.ValidLocator == failingLocator);
+        var project = LocatorCacheDb.Project;
+        SelfHealingLocatorEntry known;
+        using (var db = LocatorCacheDb.Create())
+        {
+            known = db.SelfHealingLocators.FirstOrDefault(x =>
+                x.Project == project && x.AppLocation == appLocation &&
+                x.ValidLocator == failingLocator);
+        }
 
         if (known == null)
         {
-            Logger.LogError($"❌ No known locator found for: {failingLocator}");
+            Logger.LogError("❌ No known locator found for: {0}", failingLocator);
             return null;
         }
 
@@ -76,8 +66,8 @@ public static class LocatorSelfHealingService
         var suggestion = SemanticKernelService.Kernel.InvokePromptAsync(prompt).Result.GetValue<string>()?.Trim();
 
         Logger.LogWarning("🧠 AI Healing Suggestion:");
-        Logger.LogError($"❌ Failed: {failingLocator}");
-        Logger.LogWarning($"✅ Suggest: {suggestion}");
+        Logger.LogError("❌ Failed: {0}", failingLocator);
+        Logger.LogWarning("✅ Suggest: {0}", suggestion);
 
         if (!string.IsNullOrWhiteSpace(suggestion))
         {
@@ -97,10 +87,23 @@ public static class LocatorSelfHealingService
     /// <param name="appLocation">Optional application location context.</param>
     public static void SaveWorkingLocator(string locator, string viewSummary, string appLocation = "")
     {
-        var currentSummary = viewSummary;
+        try
+        {
+            Upsert(locator, viewSummary, appLocation);
+        }
+        catch (DbUpdateException)
+        {
+            // Another thread inserted the same locator between the lookup and the insert (unique index): update it instead.
+            Upsert(locator, viewSummary, appLocation);
+        }
+    }
 
-        var existing = _db.SelfHealingLocators.FirstOrDefault(x =>
-            x.Project == _project && x.AppLocation == appLocation && x.ValidLocator == locator);
+    private static void Upsert(string locator, string currentSummary, string appLocation)
+    {
+        var project = LocatorCacheDb.Project;
+        using var db = LocatorCacheDb.Create();
+        var existing = db.SelfHealingLocators.FirstOrDefault(x =>
+            x.Project == project && x.AppLocation == appLocation && x.ValidLocator == locator);
 
         if (existing != null)
         {
@@ -108,13 +111,13 @@ public static class LocatorSelfHealingService
             existing.ViewSummary = currentSummary;
             existing.LastUpdated = DateTime.UtcNow;
 
-            _db.SelfHealingLocators.Update(existing);
+            db.SelfHealingLocators.Update(existing);
         }
         else
         {
-            _db.SelfHealingLocators.Add(new SelfHealingLocatorEntry
+            db.SelfHealingLocators.Add(new SelfHealingLocatorEntry
             {
-                Project = _project,
+                Project = project,
                 AppLocation = appLocation,
                 ValidLocator = locator,
                 ViewSummary = currentSummary,
@@ -122,7 +125,7 @@ public static class LocatorSelfHealingService
             });
         }
 
-        _db.SaveChanges();
+        db.SaveChanges();
     }
 
     /// <summary>
@@ -131,27 +134,28 @@ public static class LocatorSelfHealingService
     /// </summary>
     public static void ClearProjectEntries()
     {
-        var entriesToDelete = _db.SelfHealingLocators
-            .Where(x => x.Project == _project)
+        var project = LocatorCacheDb.Project;
+        using var db = LocatorCacheDb.Create();
+        var entriesToDelete = db.SelfHealingLocators
+            .Where(x => x.Project == project)
             .ToList();
 
         if (entriesToDelete.Any())
         {
-            _db.SelfHealingLocators.RemoveRange(entriesToDelete);
-            _db.SaveChanges();
-            Logger.LogInformation($"🗑️ Deleted {entriesToDelete.Count} self-healing locator entries for project: {_project}");
+            db.SelfHealingLocators.RemoveRange(entriesToDelete);
+            db.SaveChanges();
+            Logger.LogInformation("🗑️ Deleted {0} self-healing locator entries for project: {1}", entriesToDelete.Count, project);
         }
         else
         {
-            Logger.LogInformation($"ℹ️ No entries found for project: {_project}");
+            Logger.LogInformation("ℹ️ No entries found for project: {0}", project);
         }
     }
 
     /// <summary>
-    /// Disposes the local cache database context and releases any associated resources.
+    /// Kept for compatibility. Every operation disposes its own DB context, so there is nothing to release.
     /// </summary>
     public static void Dispose()
     {
-        _db?.Dispose();
     }
 }
