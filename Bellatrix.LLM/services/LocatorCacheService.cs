@@ -15,14 +15,15 @@
 // The architecture and agent logic are original contributions by Anton Angelov, forming the foundation for a PhD dissertation.
 // Please cite or credit appropriately if reusing in academic or commercial work.</note>
 using Bellatrix.LLM.Cache;
+using Bellatrix.LLM.Locators;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Concurrent;
 
 namespace Bellatrix.LLM;
 public static class LocatorCacheService
 {
-    // In-memory cache for selectors. Key is a composite: {location}|{instruction}
-    private static readonly ConcurrentDictionary<string, string> _cache = new();
+    // In-memory cache for the locator candidates. Key is a composite: {normalised location}|{instruction}
+    private static readonly ConcurrentDictionary<string, IReadOnlyList<LocatorCandidate>> _cache = new();
 
     private static readonly object _loadLock = new();
 
@@ -49,7 +50,12 @@ public static class LocatorCacheService
             }
 
             _cache.Clear();
-            _dbAvailable = true;
+            _dbAvailable = LocatorCacheDb.SchemaIsCurrent;
+            if (!_dbAvailable)
+            {
+                _loadedGeneration = LocatorCacheDb.Generation;
+                return; // the tables are of an earlier version; LocatorCacheDb has logged what to do
+            }
 
             try
             {
@@ -63,7 +69,11 @@ public static class LocatorCacheService
 
                 foreach (var entry in entries)
                 {
-                    _cache.TryAdd($"{entry.AppLocation}|{entry.Instruction}", entry.XPath);
+                    var candidates = LocatorCandidate.FromJson(entry.CandidatesJson);
+                    if (candidates.Count > 0)
+                    {
+                        _cache.TryAdd($"{entry.AppLocation}|{entry.Instruction}", candidates);
+                    }
                 }
             }
             catch (Exception ex)
@@ -77,14 +87,23 @@ public static class LocatorCacheService
     }
 
     /// <summary>
-    /// Retrieves a cached XPath selector (from in-memory cache only).
+    /// Retrieves the first cached XPath selector (from in-memory cache only), for callers that work with a single XPath.
     /// DB is not queried at runtime for reads; only when the cache is first used.
     /// </summary>
     public static string TryGetCached(string location, string instruction)
     {
+        return TryGetCandidates(location, instruction).FirstOrDefault(c => c.IsXPath && c.ShadowPath.Count == 0)?.Value;
+    }
+
+    /// <summary>
+    /// Retrieves the cached locator candidates of an instruction, best first (from in-memory cache only); empty when there are none.
+    /// The location is the page URL; its query and fragment are not part of the key.
+    /// </summary>
+    public static IReadOnlyList<LocatorCandidate> TryGetCandidates(string location, string instruction)
+    {
         EnsureLoaded();
-        var key = $"{location}|{instruction}";
-        return _cache.TryGetValue(key, out var xpath) ? xpath : null;
+        var key = $"{LocatorLocation.Normalize(location)}|{instruction}";
+        return _cache.TryGetValue(key, out var candidates) ? candidates : Array.Empty<LocatorCandidate>();
     }
 
     /// <summary>
@@ -94,6 +113,7 @@ public static class LocatorCacheService
     public static void Remove(string location, string instruction)
     {
         EnsureLoaded();
+        location = LocatorLocation.Normalize(location);
         var key = $"{location}|{instruction}";
         _cache.TryRemove(key, out _);
 
@@ -128,9 +148,19 @@ public static class LocatorCacheService
     /// </summary>
     public static void Update(string location, string instruction, string xpath)
     {
+        UpdateCandidates(location, instruction, new[] { new LocatorCandidate { Kind = LocatorKinds.XPath, Value = xpath } });
+    }
+
+    /// <summary>
+    /// Updates or inserts the ordered locator candidates for a given instruction and location (same rules as <see cref="Update"/>).
+    /// </summary>
+    public static void UpdateCandidates(string location, string instruction, IReadOnlyList<LocatorCandidate> candidates)
+    {
         EnsureLoaded();
+        location = LocatorLocation.Normalize(location);
         var key = $"{location}|{instruction}";
-        _cache[key] = xpath;
+        var json = LocatorCandidate.ToJson(candidates);
+        _cache[key] = candidates;
 
         if (_dbAvailable)
         {
@@ -138,12 +168,12 @@ public static class LocatorCacheService
             {
                 try
                 {
-                    Upsert(location, instruction, xpath);
+                    Upsert(location, instruction, json);
                 }
                 catch (DbUpdateException)
                 {
                     // Another thread inserted the same key between the lookup and the insert (unique index): update it instead.
-                    Upsert(location, instruction, xpath);
+                    Upsert(location, instruction, json);
                 }
             }
             catch (Exception ex)
@@ -154,7 +184,7 @@ public static class LocatorCacheService
         }
     }
 
-    private static void Upsert(string location, string instruction, string xpath)
+    private static void Upsert(string location, string instruction, string candidatesJson)
     {
         var project = LocatorCacheDb.Project;
         using var db = LocatorCacheDb.Create();
@@ -163,7 +193,7 @@ public static class LocatorCacheService
 
         if (existing != null)
         {
-            existing.XPath = xpath;
+            existing.CandidatesJson = candidatesJson;
             existing.LastValidated = DateTime.UtcNow;
             db.LocatorCache.Update(existing);
         }
@@ -174,7 +204,7 @@ public static class LocatorCacheService
                 Project = project,
                 AppLocation = location,
                 Instruction = instruction,
-                XPath = xpath
+                CandidatesJson = candidatesJson
             };
             db.LocatorCache.Add(entry);
         }

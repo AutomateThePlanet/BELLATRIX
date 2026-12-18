@@ -32,9 +32,16 @@ public static class LocatorCacheDb
     private static Func<LocatorCacheDbContext>? _factory;
     private static string? _project;
     private static int _generation;
+    private static volatile bool _schemaCurrent = true;
 
     /// <summary>Changes whenever the storage is swapped with <see cref="Configure"/>; the services reload their in-memory state.</summary>
     internal static int Generation => Volatile.Read(ref _generation);
+
+    /// <summary>
+    /// False when the cache database has tables in the shape of an earlier BELLATRIX version. The locator cache and self-healing
+    /// then keep nothing in the database (an error is logged once) until the tables are dropped and created again.
+    /// </summary>
+    public static bool SchemaIsCurrent => _schemaCurrent;
 
     /// <summary>The project name that scopes the cache entries (localCacheProjectName).</summary>
     public static string Project
@@ -81,6 +88,7 @@ public static class LocatorCacheDb
             using (var context = factory())
             {
                 context.Database.EnsureCreated();
+                CheckSchema(context);
             }
 
             _factory = factory;
@@ -101,6 +109,7 @@ public static class LocatorCacheDb
         {
             using var context = new LocatorCacheDbContext(options);
             context.Database.EnsureCreated(); // code-first init, once per process
+            CheckSchema(context);
         }
         catch (Exception ex)
         {
@@ -108,5 +117,48 @@ public static class LocatorCacheDb
         }
 
         return () => new LocatorCacheDbContext(options);
+    }
+
+    // EnsureCreated does nothing when the database already has tables, so tables of an earlier version stay as they were.
+    // Reading the columns of the current version finds them; nothing is dropped or changed automatically.
+    private static void CheckSchema(LocatorCacheDbContext context)
+    {
+        _schemaCurrent = true;
+        if (!context.Database.CanConnect())
+        {
+            return; // the services already run in memory mode when the database cannot be reached
+        }
+
+        var outdated = new List<string>();
+        if (!CanRead(() => context.LocatorCache.AsNoTracking().Select(e => e.CandidatesJson).FirstOrDefault()))
+        {
+            outdated.Add("LocatorCache");
+        }
+
+        if (!CanRead(() => context.SelfHealingLocators.AsNoTracking().Select(e => new { e.ElementLine, e.ElementRecordJson, e.CandidatesJson }).FirstOrDefault()))
+        {
+            outdated.Add("SelfHealingLocators");
+        }
+
+        if (outdated.Count > 0)
+        {
+            _schemaCurrent = false;
+            Logger.LogError(
+                "❌ The local cache database has the table(s) {0} in the format of an earlier BELLATRIX version. Drop the tables LocatorCache, SelfHealingLocators and SmartTestExecutions (or the whole database) once; the next run creates them again. Until then LLM locator caching and self-healing are disabled (nothing is read from or written to the database).",
+                string.Join(", ", outdated));
+        }
+    }
+
+    private static bool CanRead<T>(Func<T> read)
+    {
+        try
+        {
+            read();
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 }

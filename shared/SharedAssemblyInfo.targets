@@ -42,13 +42,17 @@
       LLM
       - The local locator cache, the self-healing and the failure analysis services are safe for parallel tests: every operation uses its own database context instead of one shared static context.
       - The Semantic Kernel plugins of the Web, Playwright, Desktop and Mobile plugin configurations are imported into the kernel of every thread that uses the LLM features, not only the thread that configured them. They are registered with SemanticKernelService.RegisterPlugin; the kernel of a thread is created when it is first used.
+      - FindByPrompt (Web and Playwright) asks the model for up to three ranked locator candidates (CSS first, XPath last, CSS inside open shadow roots through a shadow path). Every candidate is checked on the live page before it is used or cached: it matches exactly one element, that element is the one the model chose, and the locator is not built on generated ids or classes, positions or element state. The candidates that pass are cached in order; a later resolve checks the cached candidates on the page again before it asks the model.
+      - Self-healing keeps the element a locator found (not a full page snapshot). A broken locator is healed from its saved candidates first; when none works, the model gets the old element line and only the lines of the current page that look like it, and the answer is checked like any other candidate list. The healed candidates are saved for the next break.
+      - The locator cache is keyed by page without query string and fragment, and the same instruction can be cached for several pages.
+      - ACTION REQUIRED when a local cache database already exists: its tables have a new format. Drop the local cache database (or the tables LocatorCache, SelfHealingLocators and SmartTestExecutions, which also clears the saved test run history) once; the next run creates them again. Until then an error is logged and LLM locator caching and self-healing keep nothing in the database.
       Packages
       - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 114.1.0, System.Drawing.Common 10.0.3.
       Key Vault
       - KeyVault name-based secret lookup works when a vault is configured (it was always skipped).
       Templates
       - New settings added to the getting-started and test templates, plus a new "33. Multiple Apps" sample.
-      No breaking changes: existing configurations keep their current behavior.
+      No breaking changes: existing configurations keep their current behavior (the local cache database needs the one-time reset described under LLM).
     </PackageReleaseNotes>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <PackageProjectUrl>https://bellatrix.solutions</PackageProjectUrl>

@@ -28,64 +28,52 @@ public class LocatorSkill
             ? string.Join("\n", failedSelectors.Select(x => $"- {x}"))
             : "(none)";
 
+        const string answerExample = """{"ref":"n12","candidates":[{"kind":"css","value":"[data-testid='add-to-cart']"},{"kind":"xpath","value":"//button[@data-testid='add-to-cart']"}]}""";
+        const string shadowExample = """{"ref":"n20","candidates":[{"kind":"css","value":"button[aria-label='Save']","shadowPath":["app-shell","settings-panel"]}]}""";
+
         return $"""
 You are an AI assistant helping with UI test automation.
 
-Your task is to generate a valid, simple, and reliable **XPath selector** for locating a specific UI element, based on:
-- A user instruction
-- A structured summary of all visible interactive elements
-- A list of previously failed selectors
+Find the ONE element the user describes and give up to 3 locators for it, best first.
 
----
-
-🔹 **User Instruction:**  
+🔹 **User Instruction:**
 {instruction}
 
-🔹 **Previously Tried and Failed Selectors:**  
+🔹 **Previously Tried and Failed Locators:**
 {failedInfo}
 
-🔹 **Page Elements** (one element per line; `n12` is a reference, never a locator; `[S:a>b]` means inside the shadow roots of hosts a > b; `{'{'}...{'}'}` is visible text; generated tokens are already removed):  
+🔹 **Page Elements** (one element per line; `n12` is a reference, never a locator; `[S:a>b]` means inside the shadow roots of hosts a > b; `{'{'}...{'}'}` is visible text; generated tokens are already removed):
 {htmlSummary}
 
 ---
 
-**Guidelines for Generating XPath:**
+**Rules for the locators:**
 
 ✅ Always:
-- Use **lowercase tag names**
-- Prefer stable attributes in this order: `@data-testid` / `@data-test` / `@data-qa`, then static `@id`, `@name`, `@aria-label` (or role + accessible name), `@placeholder`, `@type`, then `normalize-space()` text for interactive elements, structural paths last
-- Use `contains(...)` and `normalize-space(...)` for partial or trimmed text matches
-- Wrap all attribute values in **single quotes**: `@name='value'`
+- Order the candidates: CSS on `data-testid` / `data-test` / `data-qa` first, then CSS on role or aria-label and other stable attributes (static id, name, placeholder, type), then other CSS, and XPath last
+- Make every candidate match exactly this one element on the page, not a list and not one of several similar elements
+- XPath: lowercase tag names, single quotes around attribute values, prefer `@data-testid` / `@data-test` / `@data-qa`, then static `@id`, `@name`, `@aria-label`, `@placeholder`, `@type`, then `normalize-space()` text for interactive elements
+- Inside a shadow root (the line shows `[S:...]`) use CSS only, never XPath: list the CSS selectors of the shadow hosts in `shadowPath`, outermost first, and make `value` relative to the innermost shadow root
 
-🚫 Avoid:
-- Omitting quotes around attribute values (`@name=value` → ❌ invalid)
-- Using XPath axes like `following::`, `ancestor::`, `preceding-sibling::` unless necessary
-- Using `concat()` or `translate()` (these often produce broken XPath)
-- Overly deep or complex paths that are fragile to layout changes
-- Using `label` unless explicitly listed in the visible elements
-- Ignoring elements just because they're inside a shadow root.
-- Never use generated or hashed class or id tokens (CSS-module hashes such as Name_x__a1b2c3 or name--a1b2c3, css-xxxx, sc-xxxx, _ngcontent-*, _nghost-*, data-v-*, React ids like :r0:, ids ending in long numbers or hex). They change on every build. Use a class only if it is a readable, hand-written name.
-- Do not use positional predicates ([1], position(), last()) unless nothing else identifies the element. Do not key on state (value, checked, disabled, selected).
-
-If multiple correct selectors are possible, choose the **simplest, most direct, and reliable one**.
+🚫 Never:
+- Use generated or hashed class or id tokens (CSS-module hashes such as Name_x__a1b2c3 or name--a1b2c3, css-xxxx, sc-xxxx, _ngcontent-*, _nghost-*, data-v-*, React ids like :r0:, ids ending in long numbers or hex). They change on every build. Use a class only if it is a readable, hand-written name.
+- Use positions (:nth-child, [1], position(), last()) unless nothing else identifies the element
+- Use state (value, checked, disabled, selected, aria-expanded, is-active classes)
+- Use `concat()`, `translate()` or XPath axes like `following::` and `ancestor::` unless nothing else works
+- Use `label` unless it is listed in the page elements
 
 ---
 
-**Return Format:**
-Only return a single, valid XPath string.
+**Answer Format:**
+Answer with JSON only, no explanations and no Markdown. `ref` is the reference of the line of the element you chose, `kind` is "css" or "xpath", `shadowPath` is only for an element inside shadow DOM.
 
-Examples:
-- //input[@placeholder='Search']
-- //button[@data-testid='add-to-cart']
+Example:
+{answerExample}
 
-Do not include:
-- Explanations
-- Comments
-- Code blocks
-- Markdown formatting
-- Multiple selectors
+Example inside shadow DOM:
+{shadowExample}
 
-Return ONLY a single line of clean, valid XPath with quoted values.
+If the element is not in the list, answer Unknown.
 """;
     }
 
