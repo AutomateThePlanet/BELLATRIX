@@ -21,6 +21,7 @@ public class LocatorCacheEntry
     public string Project { get; set; } = string.Empty; // from config: localCacheProjectName
     public string AppLocation { get; set; } = string.Empty;
     public string Instruction { get; set; } = string.Empty;
-    public string XPath { get; set; } = string.Empty;
+    // The ordered locator candidates for the instruction, as JSON (see LocatorCandidate.ToJson); the first one is used first.
+    public string CandidatesJson { get; set; } = string.Empty;
     public DateTime LastValidated { get; set; } = DateTime.UtcNow;
 }

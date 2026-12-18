@@ -388,16 +388,20 @@ JSON.stringify((function deepScan(root) {
     // </summary>
     public string GetLocatorSnapshot()
     {
-        var records = RawElementRecord.ParseArray(new JavaScriptService(WrappedBrowser).Execute<string>("(function(){\n" + SnapshotLinesCollector.Script + "\n})()"));
-        if (records.Count == 0)
+        var data = GetLocatorSnapshotData();
+        if (data == null)
         {
             Logger.LogWarning("The locator snapshot collector returned no elements. Falling back to the current view snapshot.");
             return GetCurrentViewSnapshot();
         }
 
-        var maxLines = ConfigurationService.GetSection<LargeLanguageModelsSettings>()?.LocatorSnapshotMaxLines ?? 1500;
-        var result = SnapshotLinesFormatter.Format(records, new SnapshotLinesOptions { MaxLines = maxLines > 0 ? maxLines : 1500 });
-        return result.Truncated ? $"{result.Text}\n... truncated: {result.Lines.Count} of {result.TotalLines} lines" : result.Text;
+        return data.Text;
+    }
+
+    // The same snapshot together with the element records behind its lines; null when the collector returns no elements.
+    public Bellatrix.LLM.Locators.LocatorSnapshotData GetLocatorSnapshotData()
+    {
+        return Bellatrix.LLM.Locators.LocatorSnapshotData.FromCollectorJson(new JavaScriptService(WrappedBrowser).Execute<string>("(function(){\n" + SnapshotLinesCollector.Script + "\n})()"));
     }
 
     private string InvokeScript(string scriptToInvoke)
