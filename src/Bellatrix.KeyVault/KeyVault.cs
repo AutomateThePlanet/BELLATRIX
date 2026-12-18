@@ -48,7 +48,7 @@ public static class KeyVault
             {
                 // Create a new secret client using the default credential from Azure.Identity using environment variables previously set,
                 // including AZURE_CLIENT_ID, AZURE_CLIENT_SECRET, and AZURE_TENANT_ID.
-                var cred = new ChainedTokenCredential(new ManagedIdentityCredential(), new AzureCliCredential());
+                var cred = new ChainedTokenCredential(new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned), new AzureCliCredential());
                 _secretClient = new SecretClient(vaultUri: new Uri(settings.KeyVaultEndpoint), cred);
             }
         }
