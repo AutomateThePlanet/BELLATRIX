@@ -40,7 +40,7 @@
       - A WebElement locator that matches several elements no longer behaves as if it matched one: CreateAll*, GetAllOptions, Count, Nth, Last and AllInnerTexts returned at most the first element since the single-match fix.
       - Microsoft.Playwright 1.66.0 (was 1.57.0). The options parameter of BrowserContext.ExposeBinding and BrowserPage.ExposeBinding was removed because Playwright removed its Handle option.
       Packages
-      - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 113.1.0, System.Drawing.Common 10.0.3.
+      - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 114.1.0, System.Drawing.Common 10.0.3.
       Key Vault
       - KeyVault name-based secret lookup works when a vault is configured (it was always skipped).
       Templates
