@@ -266,15 +266,14 @@ public class TextAreaControlTestsEdge : MSTest.WebTest
     }
 
     [TestMethod]
-    // Quarantined: https://github.com/AutomateThePlanet/BELLATRIX/issues/90 (textarea.wrap is empty in Chromium, test expects "soft").
-    [TestCategory("Quarantine")]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
     public void GetWrapReturnsNull_When_WrapAttributeIsNotPresent_Edge()
     {
         var textAreaElement = App.Components.CreateById<TextArea>("myTextArea1");
 
-        Assert.AreEqual("soft", textAreaElement.Wrap);
+        // Chromium reports textarea.wrap as empty when the attribute is absent (issue #90), not the HTML default "soft".
+        Assert.IsNull(textAreaElement.Wrap);
     }
 
     [TestMethod]

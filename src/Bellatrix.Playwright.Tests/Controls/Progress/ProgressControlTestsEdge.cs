@@ -66,15 +66,14 @@ public class ProgressControlTestsEdge : MSTest.WebTest
     }
 
     [TestMethod]
-    // Quarantined: https://github.com/AutomateThePlanet/BELLATRIX/issues/89 (Chromium innerText of <progress> is empty).
-    [TestCategory("Quarantine")]
     [TestCategory(Categories.CI)]
     [TestCategory(Categories.Edge), TestCategory(Categories.Windows)]
     public void ReturnEmpty_When_UseGetInnerTextMethod_Edge()
     {
         var progressElement = App.Components.CreateById<Progress>("myProgress");
 
-        Assert.AreEqual("70 %", progressElement.InnerText);
+        // Chromium's innerText ignores the fallback content of <progress> (issue #89), unlike the WebDriver text.
+        Assert.AreEqual(string.Empty, progressElement.InnerText);
     }
 
     [TestMethod]
