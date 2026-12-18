@@ -15,7 +15,9 @@
 // The architecture and agent logic are original contributions by Anton Angelov, forming the foundation for a PhD dissertation.
 // Please cite or credit appropriately if reusing in academic or commercial work.</note>
 using Bellatrix.LLM;
+using Bellatrix.LLM.Locators;
 using Bellatrix.LLM.Plugins;
+using Bellatrix.LLM.Snapshots.Lines;
 using Bellatrix.Playwright.LLM.Plugins;
 using Microsoft.SemanticKernel;
 using System.Text.RegularExpressions;
@@ -65,13 +67,16 @@ public class FindByPrompt : FindStrategy
 
         // Step 2: Try local persistent cache
         Logger.LogInformation("⚠️ RAG-located element not present. Trying cached selectors...");
-        var cached = LocatorCacheService.TryGetCached(WrappedBrowser.CurrentPage.Url, Value);
-
-        var strategy = new FindXpathStrategy(cached);
-        if (!string.IsNullOrEmpty(cached) && strategy.Resolve(WrappedBrowser.CurrentPage).IsPresent)
+        // The saved candidates are checked on the live page again, no model is asked.
+        var cached = LocatorCacheService.TryGetCandidates(WrappedBrowser.CurrentPage.Url, Value);
+        if (cached.Count > 0)
         {
-            Logger.LogInformation("✅ Using cached selector.");
-            return strategy;
+            var valid = LocatorCandidateValidator.Validate(cached, null, new PlaywrightLocatorProbe(WrappedBrowser.CurrentPage));
+            if (valid.Accepted.Count > 0)
+            {
+                Logger.LogInformation("✅ Using cached selector {0}.", valid.Accepted[0].ToString());
+                return FindShadowPathStrategy.From(valid.Accepted[0]);
+            }
         }
 
         // Step 3: Fall back to AI + prompt regeneration
@@ -125,10 +130,12 @@ public class FindByPrompt : FindStrategy
     private FindStrategy ResolveViaPromptFallback(string location, IViewSnapshotProvider snapshotProvider, int maxAttempts = 3)
     {
         var failedSelectors = new List<string>();
+        var probe = new PlaywrightLocatorProbe(WrappedBrowser.CurrentPage);
 
         for (var attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            var summaryJson = snapshotProvider.GetLocatorSnapshot();
+            var snapshot = snapshotProvider.GetLocatorSnapshotData();
+            var summaryJson = snapshot?.Text ?? snapshotProvider.GetLocatorSnapshot();
             var prompt = SemanticKernelService.Kernel
                 .InvokeAsync(nameof(LocatorSkill), nameof(LocatorSkill.BuildLocatorPrompt),
                 new()
@@ -139,17 +146,37 @@ public class FindByPrompt : FindStrategy
                 }).Result.GetValue<string>();
 
             var result = SemanticKernelService.Kernel.InvokePromptAsync(prompt).Result;
-            var rawSelector = result?.GetValue<string>()?.Trim();
+            var parsed = LocatorCandidateParser.Parse(result?.GetValue<string>());
 
-            var strategy = new FindXpathStrategy(rawSelector);
-            if (!string.IsNullOrWhiteSpace(rawSelector) && strategy.Resolve(WrappedBrowser.CurrentPage).IsPresent)
+            if (parsed.Candidates.Count == 0)
             {
-                LocatorCacheService.Update(location, Value, strategy.Value);
-                return strategy;
+                Logger.LogInformation("[Attempt {0}] The model gave no locator.", attempt);
+                continue;
             }
 
-            failedSelectors.Add(rawSelector);
-            Logger.LogInformation($"[Attempt {attempt}] Selector failed: {rawSelector}");
+            // The line the model picked tells which element the candidates must find; without a line that is not checked.
+            RawElementRecord target = null;
+            if (parsed.Ref != null && snapshot != null)
+            {
+                target = snapshot.FindByRef(parsed.Ref);
+                if (target == null)
+                {
+                    failedSelectors.Add($"reference {parsed.Ref} is not a line of the page elements");
+                    Logger.LogInformation("[Attempt {0}] The reference {1} is not a line of the snapshot.", attempt, parsed.Ref);
+                    continue;
+                }
+            }
+
+            var validated = LocatorCandidateValidator.Validate(parsed.Candidates, target, probe);
+            if (validated.Accepted.Count > 0)
+            {
+                LocatorCacheService.UpdateCandidates(location, Value, validated.Accepted);
+                Logger.LogInformation("🧠 Caching {0} new selector(s) for '{1}', first: {2}", validated.Accepted.Count, Value, validated.Accepted[0].ToString());
+                return FindShadowPathStrategy.From(validated.Accepted[0]);
+            }
+
+            failedSelectors.AddRange(validated.Rejected.Select(r => $"{r.Candidate} ({r.Reason})"));
+            Logger.LogInformation("[Attempt {0}] No candidate passed the checks.", attempt);
             Thread.Sleep(300);
         }
 

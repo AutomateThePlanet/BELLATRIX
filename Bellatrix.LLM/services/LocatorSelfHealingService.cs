@@ -15,6 +15,8 @@
 // The architecture and agent logic are original contributions by Anton Angelov, forming the foundation for a PhD dissertation.
 // Please cite or credit appropriately if reusing in academic or commercial work.</note>
 using Bellatrix.LLM.Cache;
+using Bellatrix.LLM.Locators;
+using Bellatrix.LLM.Snapshots.Lines;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.SemanticKernel;
 
@@ -26,6 +28,109 @@ namespace Bellatrix.LLM;
 /// </summary>
 public static class LocatorSelfHealingService
 {
+    /// <summary>What is known about the element a locator found last: its snapshot line, its collector record and its candidates.</summary>
+    public sealed class HealingRecord
+    {
+        /// <summary>The locator-snapshot line of the element (without the reference), as the model reads it.</summary>
+        public string ElementLine { get; init; } = string.Empty;
+
+        /// <summary>The collector record of the element; null when none was saved.</summary>
+        public RawElementRecord? Element { get; init; }
+
+        /// <summary>The candidates that were validated for the element, best first (empty before the first heal).</summary>
+        public IReadOnlyList<LocatorCandidate> Candidates { get; init; } = Array.Empty<LocatorCandidate>();
+    }
+
+    /// <summary>
+    /// Returns what was saved for a locator (see <see cref="SaveElement"/>), or null when nothing was or the database cannot be used.
+    /// </summary>
+    public static HealingRecord? TryGetRecord(string locator, string appLocation = "")
+    {
+        if (!LocatorCacheDb.SchemaIsCurrent)
+        {
+            return null;
+        }
+
+        appLocation = LocatorLocation.Normalize(appLocation);
+        var project = LocatorCacheDb.Project;
+        try
+        {
+            using var db = LocatorCacheDb.Create();
+            var known = db.SelfHealingLocators.AsNoTracking().FirstOrDefault(x =>
+                x.Project == project && x.AppLocation == appLocation && x.ValidLocator == locator);
+            if (known == null || string.IsNullOrEmpty(known.ElementRecordJson))
+            {
+                return null;
+            }
+
+            return new HealingRecord
+            {
+                ElementLine = known.ElementLine,
+                Element = RawElementRecord.ParseOne(known.ElementRecordJson),
+                Candidates = LocatorCandidate.FromJson(known.CandidatesJson),
+            };
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("⚠️ WARNING! [LocatorSelfHealingService] Could not read the saved element. Details: {0}", ex.Message);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Saves the element a working locator found (its snapshot line and collector record) and, when given, the candidates known for it.
+    /// With <paramref name="candidates"/> null the candidates already saved are kept. Failures are logged, never thrown.
+    /// </summary>
+    public static void SaveElement(string locator, string appLocation, string elementLine, string elementRecordJson, IReadOnlyList<LocatorCandidate>? candidates = null)
+    {
+        if (!LocatorCacheDb.SchemaIsCurrent)
+        {
+            return;
+        }
+
+        appLocation = LocatorLocation.Normalize(appLocation);
+        try
+        {
+            try
+            {
+                UpsertElement(locator, appLocation, elementLine, elementRecordJson, candidates);
+            }
+            catch (DbUpdateException)
+            {
+                // Another thread inserted the same locator between the lookup and the insert (unique index): update it instead.
+                UpsertElement(locator, appLocation, elementLine, elementRecordJson, candidates);
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning("⚠️ WARNING! [LocatorSelfHealingService] Could not save the element. Details: {0}", ex.Message);
+        }
+    }
+
+    private static void UpsertElement(string locator, string appLocation, string elementLine, string elementRecordJson, IReadOnlyList<LocatorCandidate>? candidates)
+    {
+        var project = LocatorCacheDb.Project;
+        using var db = LocatorCacheDb.Create();
+        var existing = db.SelfHealingLocators.FirstOrDefault(x =>
+            x.Project == project && x.AppLocation == appLocation && x.ValidLocator == locator);
+
+        if (existing == null)
+        {
+            existing = new SelfHealingLocatorEntry { Project = project, AppLocation = appLocation, ValidLocator = locator };
+            db.SelfHealingLocators.Add(existing);
+        }
+
+        existing.ElementLine = elementLine;
+        existing.ElementRecordJson = elementRecordJson;
+        if (candidates != null)
+        {
+            existing.CandidatesJson = LocatorCandidate.ToJson(candidates);
+        }
+
+        existing.LastUpdated = DateTime.UtcNow;
+        db.SaveChanges();
+    }
+
     /// <summary>
     /// Attempts to heal a failing locator by leveraging AI and previously cached locator data.
     /// The method queries the local cache for a known valid locator matching the failing one and, if found,
@@ -41,6 +146,12 @@ public static class LocatorSelfHealingService
     /// </returns>
     public static string TryHeal(string failingLocator, string newestVersionViewSummary, string appLocation = "")
     {
+        if (!LocatorCacheDb.SchemaIsCurrent)
+        {
+            return null;
+        }
+
+        appLocation = LocatorLocation.Normalize(appLocation);
         var project = LocatorCacheDb.Project;
         SelfHealingLocatorEntry known;
         using (var db = LocatorCacheDb.Create())
@@ -87,6 +198,12 @@ public static class LocatorSelfHealingService
     /// <param name="appLocation">Optional application location context.</param>
     public static void SaveWorkingLocator(string locator, string viewSummary, string appLocation = "")
     {
+        if (!LocatorCacheDb.SchemaIsCurrent)
+        {
+            return;
+        }
+
+        appLocation = LocatorLocation.Normalize(appLocation);
         try
         {
             Upsert(locator, viewSummary, appLocation);

@@ -30,4 +30,10 @@ public interface IViewSnapshotProvider
     /// Defaults to <see cref="GetCurrentViewSnapshot"/>; providers with a compact locator-oriented format override it.
     /// </summary>
     string GetLocatorSnapshot() => GetCurrentViewSnapshot();
+
+    /// <summary>
+    /// Returns the locator snapshot together with the element records behind its lines, so the line a locator answer refers to can
+    /// be checked on the page. Null (the default) when the provider cannot give them; the callers then use <see cref="GetLocatorSnapshot"/>.
+    /// </summary>
+    Locators.LocatorSnapshotData GetLocatorSnapshotData() => null;
 }
