@@ -20,7 +20,7 @@ namespace Bellatrix.Web.Tests.Controls;
 [Browser(BrowserType.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("CheckBox Control")]
 [AllureFeature("ControlEvents")]
-public class CheckBoxControlEventsTests : MSTest.WebTest
+public class CheckBoxControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().CheckBoxPage);
 

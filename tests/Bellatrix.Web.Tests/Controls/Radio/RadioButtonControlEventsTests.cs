@@ -20,7 +20,7 @@ namespace Bellatrix.Web.Tests.Controls;
 [Browser(BrowserType.Edge, Lifecycle.ReuseIfStarted)]
 [AllureSuite("Radio Control")]
 [AllureFeature("ControlEvents")]
-public class RadioButtonControlEventsTests : MSTest.WebTest
+public class RadioButtonControlEventsTests : ControlEventsTestBase
 {
     public override void TestInit() => App.Navigation.NavigateToLocalPage(ConfigurationService.GetSection<TestPagesSettings>().RadioPage);
 

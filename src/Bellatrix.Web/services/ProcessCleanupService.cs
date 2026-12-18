@@ -15,8 +15,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Management;
 using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using Bellatrix.Web;
+using Bellatrix.Web.Services;
 
 namespace Bellatrix.Utilities;
 
@@ -48,7 +51,7 @@ public static class ProcessCleanupService
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
-            KillAllProcesses(driversToCheck);
+            KillAllProcesses(driversToCheck, executionStartDate);
         }
 
         if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
@@ -80,12 +83,13 @@ public static class ProcessCleanupService
             "msedgedriver",
         };
 
-        KillAllProcesses(driversToCheck);
+        KillAllProcesses(driversToCheck, DisposeDriverService.TestRunStartTime);
     }
 
-    private static void KillAllProcesses(List<string> processesToKill)
+    private static void KillAllProcesses(List<string> processesToKill, DateTime? executionStartDate)
     {
-        var processes = Process.GetProcesses().Where(p => processesToKill.Any(x => p.ProcessName.ToLower().Contains(x)));
+        var ownedProcessIds = GetOwnedProcessIds(executionStartDate);
+        var processes = Process.GetProcesses().Where(p => ownedProcessIds.Contains(p.Id) && processesToKill.Any(x => p.ProcessName.ToLower().Contains(x)));
 
         foreach (var process in processes)
         {
@@ -108,7 +112,8 @@ public static class ProcessCleanupService
 
     private static void KillProcessStartedAfterTime(List<string> processesToKill, DateTime? executionStartDate)
     {
-        var processes = Process.GetProcesses().Where(p => processesToKill.Any(x => p.ProcessName.ToLower().Contains(x)));
+        var ownedProcessIds = GetOwnedProcessIds(executionStartDate);
+        var processes = Process.GetProcesses().Where(p => ownedProcessIds.Contains(p.Id) && processesToKill.Any(x => p.ProcessName.ToLower().Contains(x)));
         foreach (var process in processes)
         {
             try
@@ -122,6 +127,88 @@ public static class ProcessCleanupService
             catch (Exception e)
             {
                 e.PrintStackTrace();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Ids of all processes below the given one in the process tree (children, grandchildren, ...), not including the process itself.
+    /// The drivers of a test run (and the browsers they start) are started by the test process, so they are in this set;
+    /// a driver or browser the user or another tool started is not. Returns an empty set when the process tree cannot be read.
+    /// </summary>
+    public static HashSet<int> GetDescendantProcessIds(int rootProcessId)
+    {
+        var parentIds = GetParentProcessIds();
+        var descendants = new HashSet<int>();
+        var pending = new Queue<int>();
+        pending.Enqueue(rootProcessId);
+
+        while (pending.Count > 0)
+        {
+            var parentId = pending.Dequeue();
+            foreach (var pair in parentIds)
+            {
+                if (pair.Value == parentId && pair.Key != rootProcessId && descendants.Add(pair.Key))
+                {
+                    pending.Enqueue(pair.Key);
+                }
+            }
+        }
+
+        return descendants;
+    }
+
+    // Only processes started by this test run may be killed: nothing is eligible until a driver was started (start time set).
+    private static HashSet<int> GetOwnedProcessIds(DateTime? executionStartDate)
+    {
+        return executionStartDate == null ? new HashSet<int>() : GetDescendantProcessIds(Environment.ProcessId);
+    }
+
+    private static Dictionary<int, int> GetParentProcessIds()
+    {
+        var parentIds = new Dictionary<int, int>();
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                ReadParentProcessIdsWindows(parentIds);
+            }
+            else
+            {
+                ReadParentProcessIdsPs(parentIds);
+            }
+        }
+        catch (Exception ex)
+        {
+            ex.PrintStackTrace();
+            parentIds.Clear();
+        }
+
+        return parentIds;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static void ReadParentProcessIdsWindows(Dictionary<int, int> parentIds)
+    {
+        using var searcher = new ManagementObjectSearcher("SELECT ProcessId, ParentProcessId FROM Win32_Process");
+        foreach (var process in searcher.Get())
+        {
+            parentIds[Convert.ToInt32(process["ProcessId"])] = Convert.ToInt32(process["ParentProcessId"]);
+        }
+    }
+
+    private static void ReadParentProcessIdsPs(Dictionary<int, int> parentIds)
+    {
+        using var ps = Process.Start(new ProcessStartInfo("ps", "-A -o pid= -o ppid=") { RedirectStandardOutput = true, UseShellExecute = false });
+        var output = ps.StandardOutput.ReadToEnd();
+        ps.WaitForExit();
+
+        foreach (var line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2 && int.TryParse(parts[0], out var pid) && int.TryParse(parts[1], out var parentPid))
+            {
+                parentIds[pid] = parentPid;
             }
         }
     }
