@@ -266,7 +266,7 @@ public partial class Component
                     throw new TimeoutException($"❌ Element not found: {By?.Value}", ex);
                 }
 
-                Logger.LogWarning($"⚠️ Element not found with locator: {By}. Trying AI-based healing...");
+                Logger.LogWarning("⚠️ Element not found with locator: {0}. Trying AI-based healing...", By);
 
                 var snapshot = _viewSnapshotProvider.GetCurrentViewSnapshot();
                 var healedXpath = LocatorSelfHealingService.TryHeal(By.ToString(), snapshot, WrappedDriver.CurrentWindowHandle);

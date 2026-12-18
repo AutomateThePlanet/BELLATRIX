@@ -47,6 +47,7 @@
       - The locator cache is keyed by page without query string and fragment, and the same instruction can be cached for several pages.
       - ACTION REQUIRED when a local cache database already exists: its tables have a new format. Drop the local cache database (or the tables LocatorCache, SelfHealingLocators and SmartTestExecutions, which also clears the saved test run history) once; the next run creates them again. Until then an error is logged and LLM locator caching and self-healing keep nothing in the database.
       - The LLM code (prompt-based locators, page object indexing, failure analysis) no longer throws a FormatException when a logged value (a snapshot line, a locator, the model's answer, a file name, an exception message) contains braces: the values are passed to the logger as format arguments instead of being written into the format string.
+      - The same for the prompt-based locators of Desktop and Mobile (Android, iOS) and the self-healing warning of the Web, Desktop and Mobile components.
       Packages
       - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 114.1.0, System.Drawing.Common 10.0.3.
       Key Vault

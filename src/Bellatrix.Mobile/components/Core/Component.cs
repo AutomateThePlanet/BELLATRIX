@@ -275,7 +275,7 @@ public partial class Component<TDriver, TDriverElement> : IComponent<TDriverElem
                     throw new TimeoutException($"❌ Element not found: {By?.Value}", ex);
                 }
 
-                Logger.LogWarning($"⚠️ Element not found with locator: {By}. Trying AI-based healing...");
+                Logger.LogWarning("⚠️ Element not found with locator: {0}. Trying AI-based healing...", By);
 
                 var snapshotProvider = ServicesCollection.Current.Resolve<IViewSnapshotProvider>();
                 var snapshot = snapshotProvider.GetCurrentViewSnapshot();
