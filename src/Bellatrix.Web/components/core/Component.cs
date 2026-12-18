@@ -377,7 +377,7 @@ public partial class Component : IComponentVisible, IComponentCssClass, ICompone
                 throw new TimeoutException($"\n\nThe element: \n Name: '{ComponentName}', \n Locator: '{LocatorType.Name} = {LocatorValue}', \n Type: '{ComponentType.Name}' \nWas not found or failed condition.\n\n", ex);
             }
 
-            Logger.LogWarning($"⚠️ Element not found with locator: {By}. Attempting self-heal...");
+            Logger.LogWarning("⚠️ Element not found with locator: {0}. Attempting self-heal...", By);
 
             var currentSnapshot = _viewSnapshotProvider.GetLocatorSnapshotData() ?? LocatorSnapshotData.FromText(_viewSnapshotProvider.GetLocatorSnapshot());
             var healed = LocatorHealing.Heal(By.ToString(), WrappedDriver.Url, currentSnapshot, new LLM.SeleniumLocatorProbe(WrappedDriver));

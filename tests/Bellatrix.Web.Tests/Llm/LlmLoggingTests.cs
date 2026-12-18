@@ -54,12 +54,24 @@ public class LlmLoggingTests
             Logger.CurrentTestFullName.Value = null;
         }
 
-        // Every log call of the LLM code passes its data as format arguments (no interpolated format string).
+        // Every log call of the LLM code passes its data as format arguments (no interpolated format string): the LLM code of every project
+        // and the self-healing warning of the Web, Desktop and Mobile components.
         var root = FindRepositoryRoot();
         var offenders = new List<string>();
-        foreach (var folder in new[] { "Bellatrix.LLM", Path.Combine("src", "Bellatrix.Web", "llm"), Path.Combine("src", "Bellatrix.Playwright", "llm") })
+        var sources = new[]
         {
-            foreach (var file in Directory.EnumerateFiles(Path.Combine(root, folder), "*.cs", SearchOption.AllDirectories))
+            ("Bellatrix.LLM", "*.cs"),
+            (Path.Combine("src", "Bellatrix.Web", "llm"), "*.cs"),
+            (Path.Combine("src", "Bellatrix.Playwright", "llm"), "*.cs"),
+            (Path.Combine("src", "Bellatrix.Desktop", "llm"), "*.cs"),
+            (Path.Combine("src", "Bellatrix.Mobile", "llm"), "*.cs"),
+            (Path.Combine("src", "Bellatrix.Web", "components", "core"), "Component.cs"),
+            (Path.Combine("src", "Bellatrix.Desktop", "components", "Core"), "Component.cs"),
+            (Path.Combine("src", "Bellatrix.Mobile", "components", "Core"), "Component.cs"),
+        };
+        foreach (var (folder, pattern) in sources)
+        {
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(root, folder), pattern, SearchOption.AllDirectories))
             {
                 var relative = file.Substring(root.Length);
                 if (relative.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar) || relative.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))

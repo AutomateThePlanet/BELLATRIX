@@ -105,7 +105,7 @@ public class FindByPrompt : FindStrategy<IOSDriver, AppiumElement>
             var ragLocator = TryResolveFromPageObjectMemory(Value, context);
             if (!string.IsNullOrEmpty(ragLocator) && IsElementPresent(context, ragLocator))
             {
-                Logger.LogInformation($"✅ Using RAG-located element '{ragLocator}' For '{Value}'");
+                Logger.LogInformation("✅ Using RAG-located element '{0}' For '{1}'", ragLocator, Value);
                 return ragLocator;
             }
         }
@@ -181,12 +181,12 @@ public class FindByPrompt : FindStrategy<IOSDriver, AppiumElement>
             if (IsElementPresent(context, rawSelector))
             {
                 LocatorCacheService.Update(location, Value, rawSelector);
-                Logger.LogInformation($"🧠 Caching new selector for '{Value}': {rawSelector}");
+                Logger.LogInformation("🧠 Caching new selector for '{0}': {1}", Value, rawSelector);
                 return rawSelector;
             }
 
             failedSelectors.Add(rawSelector);
-            Logger.LogInformation($"[Attempt {attempt}] Selector failed: {rawSelector}");
+            Logger.LogInformation("[Attempt {0}] Selector failed: {1}", attempt, rawSelector);
             Thread.Sleep(300);
         }
 
