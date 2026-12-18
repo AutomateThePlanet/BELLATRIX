@@ -38,6 +38,7 @@
       - GetReadonlyAttribute and GetRequiredAttribute return true for a boolean attribute that is present (Playwright returns an empty string for it, which was read as absent).
       - Component.GetAttribute returns what WebDriver returns (the live DOM property such as the value after typing, the default size, rows or cols, "true" or null for a boolean property, otherwise the attribute), as the Selenium based Component does. WrappedElement.GetAttribute still returns only the markup attribute. Anchor.Href is null when the anchor has no href.
       - A WebElement locator that matches several elements no longer behaves as if it matched one: CreateAll*, GetAllOptions, Count, Nth, Last and AllInnerTexts returned at most the first element since the single-match fix.
+      - Microsoft.Playwright 1.66.0 (was 1.57.0). The options parameter of BrowserContext.ExposeBinding and BrowserPage.ExposeBinding was removed because Playwright removed its Handle option.
       Packages
       - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 113.1.0, System.Drawing.Common 10.0.3.
       Key Vault

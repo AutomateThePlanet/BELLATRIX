@@ -85,9 +85,9 @@ public partial class BrowserContext
         WrappedBrowserContext.DisposeAsync().GetAwaiter().GetResult();
     }
 
-    public void ExposeBinding(string name, Action callback, BrowserContextExposeBindingOptions options = null)
+    public void ExposeBinding(string name, Action callback)
     {
-        WrappedBrowserContext.ExposeBindingAsync(name, callback, options).SyncResult();
+        WrappedBrowserContext.ExposeBindingAsync(name, callback).SyncResult();
     }
 
     public void ExposeBinding(string name, Action<BindingSource> callback)
