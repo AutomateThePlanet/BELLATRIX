@@ -43,7 +43,7 @@ public class ShadowRoot : Component, IComponentInnerHtml
         }
 
         var locator = mechanism == "xpath" ? "XPath" : $"The '{mechanism}' locator";
-        throw new NotSupportedException($"{locator} is not supported inside a shadow root since BELLATRIX 5.0. Use CSS (CreateByCss, CreateById, CreateByClass, ...) or a role/aria-label based CSS selector.");
+        throw new NotSupportedException($"{locator} is not supported inside a shadow root. Use CSS (one ShadowRoot per nesting level).");
     }
 
     // The host element, whose searches go to its shadow root. Built only from public Selenium API: the host's driver

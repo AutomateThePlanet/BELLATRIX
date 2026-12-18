@@ -23,7 +23,7 @@ public class ShadowRoot : Component, IComponentInnerHtml
     {
         if (by is FindXpathStrategy)
         {
-            throw new NotSupportedException("XPath is not supported inside a shadow root since BELLATRIX 5.0. Use CSS (CreateByCss, CreateById, CreateByClass, ...) or a role/aria-label based CSS selector.");
+            throw new NotSupportedException("XPath is not supported inside a shadow root. Use CSS (one ShadowRoot per nesting level).");
         }
     }
 }

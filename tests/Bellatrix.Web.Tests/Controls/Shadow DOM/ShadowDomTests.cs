@@ -58,7 +58,9 @@ public class ShadowDomTests : MSTest.WebTest
     {
         var shadowRoot = App.Components.CreateById<ShadowRoot>("basicShadowHost");
 
-        Assert.ThrowsExactly<NotSupportedException>(() => shadowRoot.CreateByXpath<Select>(".//select[@name='select']"));
+        var exception = Assert.ThrowsExactly<NotSupportedException>(() => shadowRoot.CreateByXpath<Select>(".//select[@name='select']"));
+        StringAssert.Contains(exception.Message, "not supported inside a shadow root");
+        Assert.IsFalse(exception.Message.Contains("BELLATRIX 5", StringComparison.Ordinal) || exception.Message.Contains("5.0", StringComparison.Ordinal));
     }
 
     [TestMethod]
