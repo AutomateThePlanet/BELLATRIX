@@ -96,17 +96,17 @@ public class SmartFailureAnalysisPlugin : Plugin, IScreenshotPlugin
         }
         catch (Exception ex)
         {
-            Logger.LogError($"❌ SmartFailureAnalysisPlugin failed: {ex.Message}");
+            Logger.LogError("❌ SmartFailureAnalysisPlugin failed: {0}", ex.Message);
         }
 
         // Split diagnosis summary from body (assumes skill returns both)
         var (analysisSummary, extended) = SmartFailureAnalyzer.ExtractSummaryAndBody(diagnosis);
 
-        Logger.LogWarning($"""
+        Logger.LogWarning("""
 
 🧠 AI-Driven Root Cause Summary:
-{diagnosis}
-""");
+{0}
+""", diagnosis);
 
 //        Logger.LogWarning($"""
 

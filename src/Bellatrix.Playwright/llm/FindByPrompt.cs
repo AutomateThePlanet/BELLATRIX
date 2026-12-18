@@ -65,7 +65,7 @@ public class FindByPrompt : FindStrategy
             var ragLocator = TryResolveFromPageObjectMemory(Value);
             if (ragLocator != null && ragLocator.Resolve(WrappedBrowser.CurrentPage).IsPresent)
             {
-                Logger.LogInformation($"✅ Using RAG-located element '{ragLocator}' For '${Value}'");
+                Logger.LogInformation("✅ Using RAG-located element '{0}' For '${1}'", ragLocator, Value);
                 return ragLocator;
             }
         }

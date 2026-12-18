@@ -44,7 +44,7 @@ public class LocatorCacheDbContext : DbContext
         }
         catch (Exception ex)
         {
-            Logger.LogError($"❌ Failed to initialize LocatorCacheDbContext: {ex.Message}");
+            Logger.LogError("❌ Failed to initialize LocatorCacheDbContext: {0}", ex.Message);
         }
 
     }
