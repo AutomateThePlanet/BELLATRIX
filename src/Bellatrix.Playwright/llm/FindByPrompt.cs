@@ -19,6 +19,7 @@ using Bellatrix.LLM.Locators;
 using Bellatrix.LLM.Plugins;
 using Bellatrix.LLM.Snapshots.Lines;
 using Bellatrix.Playwright.LLM.Plugins;
+using Bellatrix.Playwright.Services;
 using Microsoft.SemanticKernel;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -39,7 +40,7 @@ public class FindByPrompt : FindStrategy
 
     public override WebElement Resolve(BrowserPage searchContext)
     {
-        var snapshotProvider = ServicesCollection.Current.Resolve<IViewSnapshotProvider>();
+        var snapshotProvider = GetSnapshotProvider();
         var location = searchContext.Url;
         var resolved = TryResolveLocator(location, snapshotProvider);
         return resolved.Resolve(searchContext);
@@ -47,11 +48,15 @@ public class FindByPrompt : FindStrategy
 
     public override WebElement Resolve(WebElement searchContext)
     {
-        var snapshotProvider = ServicesCollection.Current.Resolve<IViewSnapshotProvider>();
+        var snapshotProvider = GetSnapshotProvider();
         var location = ServicesCollection.Current.Resolve<BrowserPage>().Url;
         var resolved = TryResolveLocator(location, snapshotProvider);
         return resolved.Resolve(searchContext);
     }
+
+    // The provider registered by App is not set when App is created before the browser exists; the browser service is the provider then.
+    private static IViewSnapshotProvider GetSnapshotProvider()
+        => ServicesCollection.Current.Resolve<IViewSnapshotProvider>() ?? ServicesCollection.Current.Resolve<BrowserService>();
 
     private FindStrategy TryResolveLocator(string location, IViewSnapshotProvider snapshotProvider)
     {
