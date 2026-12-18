@@ -33,19 +33,19 @@ public static class PageObjectsIndexer
         // Optionally clear the existing memory index
         if (resetIndex)
         {
-            Logger.LogInformation($"🗑️ Deleting index '{memoryIndex}'...");
+            Logger.LogInformation("🗑️ Deleting index '{0}'...", memoryIndex);
             memory.DeleteIndexAsync(memoryIndex).Wait();
         }
 
         // Resolve path to the Pages folder
         var folderPath = ResolvePagesFolderPath(folderName);
-        Logger.LogInformation($"📁 Scanning folder: {folderPath}");
+        Logger.LogInformation("📁 Scanning folder: {0}", folderPath);
 
         // Group all .cs files by logical PageObject class name (e.g., CartPage)
         var groupedFiles = Directory.GetFiles(folderPath, "*.cs", SearchOption.AllDirectories)
                                     .GroupBy(GetLogicalPageObjectName);
 
-        Logger.LogInformation($"🔎 Found {groupedFiles.Count()} PageObject group(s).");
+        Logger.LogInformation("🔎 Found {0} PageObject group(s).", groupedFiles.Count());
 
         // Process each logical PageObject group (e.g., CartPage.Map + CartPage.Actions)
         foreach (var group in groupedFiles)
@@ -53,7 +53,7 @@ public static class PageObjectsIndexer
             var documentId = group.Key;
             var combinedCode = string.Join("\n\n", group.Select(File.ReadAllText));
 
-            Logger.LogInformation($"📄 Indexing combined PageObject: {documentId}");
+            Logger.LogInformation("📄 Indexing combined PageObject: {0}", documentId);
 
             try
             {
@@ -69,17 +69,17 @@ public static class PageObjectsIndexer
 
                 if (string.IsNullOrWhiteSpace(summary))
                 {
-                    Logger.LogInformation($"⚠️ Skipping {documentId} — no summary generated.");
+                    Logger.LogInformation("⚠️ Skipping {0} — no summary generated.", documentId);
                     continue;
                 }
 
                 // Step 3: Store in kernel memory index
                 memory.ImportTextAsync(documentId: documentId, text: summary, index: memoryIndex).Wait();
-                Logger.LogInformation($"✅ Indexed PageObject: {documentId}");
+                Logger.LogInformation("✅ Indexed PageObject: {0}", documentId);
             }
             catch (Exception ex)
             {
-                Logger.LogError($"❌ Failed to index {documentId}: {ex.Message}");
+                Logger.LogError("❌ Failed to index {0}: {1}", documentId, ex.Message);
             }
         }
     }

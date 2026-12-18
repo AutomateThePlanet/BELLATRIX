@@ -62,7 +62,7 @@ public class FindByPrompt : FindStrategy
             var ragLocator = TryResolveFromPageObjectMemory(driver, Value);
             if (ragLocator != null && IsElementPresent(driver, ragLocator))
             {
-                Logger.LogInformation($"✅ Using RAG-located element '{ragLocator}' For '${Value}'");
+                Logger.LogInformation("✅ Using RAG-located element '{0}' For '${1}'", ragLocator, Value);
                 return ragLocator;
             }
         }
@@ -81,7 +81,7 @@ public class FindByPrompt : FindStrategy
         }
 
         // Step 3: Fall back to AI + prompt regeneration
-        Logger.LogInformation($"⚠️ Cached selector failed or not found. Re-querying AI...");
+        Logger.LogInformation("⚠️ Cached selector failed or not found. Re-querying AI...");
         LocatorCacheService.Remove(driver.Url, Value);
 
         return ResolveViaPromptFallback(driver, Value);
