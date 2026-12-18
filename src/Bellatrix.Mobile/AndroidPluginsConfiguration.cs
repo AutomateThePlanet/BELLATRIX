@@ -167,11 +167,11 @@ public static class AndroidPluginsConfiguration
         {
             var settings = ConfigurationService.GetSection<LargeLanguageModelsSettings>();
 
-            SemanticKernelService.Kernel.ImportPluginFromObject(new AndroidLocatorSkill(), nameof(AndroidLocatorSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new AssertionSkill(), nameof(AssertionSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new AndroidPageObjectSummarizerSkill(), nameof(AndroidPageObjectSummarizerSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new LocatorMapperSkill(), nameof(LocatorMapperSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new FailureAnalyzerSkill(), nameof(FailureAnalyzerSkill));
+            SemanticKernelService.RegisterPlugin(nameof(AndroidLocatorSkill), () => new AndroidLocatorSkill());
+            SemanticKernelService.RegisterPlugin(nameof(AssertionSkill), () => new AssertionSkill());
+            SemanticKernelService.RegisterPlugin(nameof(AndroidPageObjectSummarizerSkill), () => new AndroidPageObjectSummarizerSkill());
+            SemanticKernelService.RegisterPlugin(nameof(LocatorMapperSkill), () => new LocatorMapperSkill());
+            SemanticKernelService.RegisterPlugin(nameof(FailureAnalyzerSkill), () => new FailureAnalyzerSkill());
 
             // index all page objects:
             if (settings.ShouldIndexPageObjects)

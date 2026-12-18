@@ -26,6 +26,15 @@ public class LocatorCacheDbContext : DbContext
 
     private readonly string _connectionString;
 
+    /// <summary>
+    /// Creates a context over already configured options (any provider). It does not create the schema; use <see cref="LocatorCacheDb"/> for that.
+    /// </summary>
+    public LocatorCacheDbContext(DbContextOptions<LocatorCacheDbContext> options)
+        : base(options)
+    {
+        _connectionString = string.Empty; // not used: the options already name the provider
+    }
+
     public LocatorCacheDbContext(string connectionString)
     {
         try
@@ -41,7 +50,12 @@ public class LocatorCacheDbContext : DbContext
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-            => optionsBuilder.UseNpgsql(_connectionString);
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            optionsBuilder.UseNpgsql(_connectionString);
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

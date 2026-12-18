@@ -242,11 +242,11 @@ public static class WebPluginsConfiguration
         {
             var settings = ConfigurationService.GetSection<LargeLanguageModelsSettings>();
 
-            SemanticKernelService.Kernel.ImportPluginFromObject(new LocatorSkill(), nameof(LocatorSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new AssertionSkill(), nameof(AssertionSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new PageObjectSummarizerSkill(), nameof(PageObjectSummarizerSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new LocatorMapperSkill(), nameof(LocatorMapperSkill));
-            SemanticKernelService.Kernel.ImportPluginFromObject(new FailureAnalyzerSkill(), nameof(FailureAnalyzerSkill));
+            SemanticKernelService.RegisterPlugin(nameof(LocatorSkill), () => new LocatorSkill());
+            SemanticKernelService.RegisterPlugin(nameof(AssertionSkill), () => new AssertionSkill());
+            SemanticKernelService.RegisterPlugin(nameof(PageObjectSummarizerSkill), () => new PageObjectSummarizerSkill());
+            SemanticKernelService.RegisterPlugin(nameof(LocatorMapperSkill), () => new LocatorMapperSkill());
+            SemanticKernelService.RegisterPlugin(nameof(FailureAnalyzerSkill), () => new FailureAnalyzerSkill());
 
             // index all page objects:
             if (settings.ShouldIndexPageObjects)
