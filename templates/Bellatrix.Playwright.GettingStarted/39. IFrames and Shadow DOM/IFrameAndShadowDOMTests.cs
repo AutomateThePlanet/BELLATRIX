@@ -45,7 +45,7 @@ public class IFrameAndShadowDOMTests : NUnit.WebTest
         var iframe = App.Components.CreateByXpath<Frame>("//iframe[contains(@src, 'raw/fancy-tabs-demo.html')]");
         iframe.ScrollToVisible();
 
-        // Inside a shadow root BELLATRIX supports only CSS locators (XPath is not supported there since 5.0).
+        // Inside a shadow root BELLATRIX supports only CSS locators (XPath is not supported there).
         // Create one ShadowRoot component per nesting level and find the elements in it with CSS.
 
         // Let's test a simply shadow DOM:
