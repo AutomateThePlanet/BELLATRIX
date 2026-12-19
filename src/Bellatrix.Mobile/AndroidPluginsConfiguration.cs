@@ -181,7 +181,7 @@ public static class AndroidPluginsConfiguration
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex.ToString());
+            Logger.LogError("{0}", ex.ToString());
         }
     }
 }

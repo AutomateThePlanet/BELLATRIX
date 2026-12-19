@@ -51,7 +51,7 @@ public class JavaScriptService : WebService
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex.ToString());
+            Logger.LogError("{0}", ex.ToString());
             return default;
         }
     }

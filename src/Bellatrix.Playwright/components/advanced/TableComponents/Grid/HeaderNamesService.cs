@@ -82,7 +82,7 @@ public class HeaderNamesService
             {
                 if (order == null)
                 {
-                    Logger.LogWarning($"More than one Header with name ending with '{header}' was found. Returning the first one.");
+                    Logger.LogWarning("More than one Header with name ending with '{0}' was found. Returning the first one.", header);
                     return allMatchingHeaders.FirstOrDefault().Key;
                 }
                 else

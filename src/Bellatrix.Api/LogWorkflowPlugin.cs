@@ -18,6 +18,6 @@ public class LogWorkflowPlugin : Plugin
     protected override void PreTestInit(object sender, PluginEventArgs e)
     {
         Logger.CurrentTestFullName.Value = e.TestFullName;
-        Logger.LogInformation($"Start Test {e.TestClassType.Name}.{e.TestMethodMemberInfo.Name}");
+        Logger.LogInformation("Start Test {0}.{1}", e.TestClassType.Name, e.TestMethodMemberInfo.Name);
     }
 }

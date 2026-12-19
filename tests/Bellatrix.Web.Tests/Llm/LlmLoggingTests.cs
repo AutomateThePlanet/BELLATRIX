@@ -54,13 +54,13 @@ public class LlmLoggingTests
             Logger.CurrentTestFullName.Value = null;
         }
 
-        // Every log call of the LLM code passes its data as format arguments (no interpolated format string): the LLM code of every project
-        // and the self-healing warning of the Web, Desktop and Mobile components.
+        // Every log call passes its data as format arguments (no interpolated format string): the LLM code and all the projects in src.
         var root = FindRepositoryRoot();
         var offenders = new List<string>();
         var sources = new[]
         {
             ("Bellatrix.LLM", "*.cs"),
+            ("src", "*.cs"),
             (Path.Combine("src", "Bellatrix.Web", "llm"), "*.cs"),
             (Path.Combine("src", "Bellatrix.Playwright", "llm"), "*.cs"),
             (Path.Combine("src", "Bellatrix.Desktop", "llm"), "*.cs"),

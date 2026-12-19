@@ -47,9 +47,7 @@ public partial class Component : IComponentVisible, IComponent, ILayoutComponent
             }
             catch
             {
-                Logger.LogWarning($"Could not click component {ComponentName}." +
-                                  $"Component location: X={Location.X}, Y={Location.Y}" +
-                                  $"Component size: Width={Size.Width}, Height={Size.Height}");
+                Logger.LogWarning("Could not click component {0}.Component location: X={1}, Y={2}Component size: Width={3}, Height={4}", ComponentName, Location.X, Location.Y, Size.Width, Size.Height);
             }
         }
 

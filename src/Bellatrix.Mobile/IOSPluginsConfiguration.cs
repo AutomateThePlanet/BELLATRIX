@@ -177,7 +177,7 @@ public static class IOSPluginsConfiguration
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex.ToString());
+            Logger.LogError("{0}", ex.ToString());
         }
     }
 }
