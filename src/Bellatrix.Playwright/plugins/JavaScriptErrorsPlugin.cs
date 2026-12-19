@@ -43,7 +43,7 @@ public class JavaScriptErrorsPlugin : Plugin
 
         if (jsErrors != null && jsErrors.Any())
         {
-            Logger.LogWarning($"JavaScript error(s): {Environment.NewLine} {jsErrors.Aggregate(string.Empty, (s, entry) => s + entry.Text)}{Environment.NewLine}");
+            Logger.LogWarning("JavaScript error(s): {0} {1}{2}", Environment.NewLine, jsErrors.Aggregate(string.Empty, (s, entry) => s + entry.Text), Environment.NewLine);
         }
     }
 }

@@ -65,7 +65,7 @@ namespace Bellatrix.MachineAutomation
                             // object may be present here. check for null to prevent potential NRE.
                             if (outputItem != null)
                             {
-                                Logger.LogInformation(outputItem.BaseObject.ToString());
+                                Logger.LogInformation("{0}", outputItem.BaseObject.ToString());
                                 Debug.WriteLine(outputItem.BaseObject.ToString());
                             }
                         }

@@ -259,7 +259,7 @@ public static class WebPluginsConfiguration
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex.ToString());
+            Logger.LogError("{0}", ex.ToString());
         }
     }
 }

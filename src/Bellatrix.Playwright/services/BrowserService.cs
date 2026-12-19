@@ -132,7 +132,7 @@ public class BrowserService : WebService, IViewSnapshotProvider
                     }
                     catch (Exception ex)
                     {
-                        Logger.LogInformation($"Exception occurred while waiting for ReadyState = complete. Message: {ex.Message}");
+                        Logger.LogInformation("Exception occurred while waiting for ReadyState = complete. Message: {0}", ex.Message);
                     }
 
                     return false;
@@ -251,7 +251,7 @@ public class BrowserService : WebService, IViewSnapshotProvider
             },
             totalRunTimeoutMilliseconds: maxMilliseconds,
             sleepTimeMilliseconds: 300,
-            onTimeout: () => { Logger.LogWarning($"Timed out waiting for open connections to be closed. Wait time: {maxMilliseconds} sec."); });
+            onTimeout: () => { Logger.LogWarning("Timed out waiting for open connections to be closed. Wait time: {0} sec.", maxMilliseconds); });
     }
 
     public void PrintConsoleOutput()

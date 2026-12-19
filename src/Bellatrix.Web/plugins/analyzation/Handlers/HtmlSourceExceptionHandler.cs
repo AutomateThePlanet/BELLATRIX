@@ -43,7 +43,7 @@ public abstract class HtmlSourceExceptionHandler : IExceptionAnalysationHandler
         }
         catch (Exception err)
         {
-            Logger.LogError("Could not get HTML source: " + err.Message);
+            Logger.LogError("Could not get HTML source: {0}", err.Message);
         }
 
         return containsText;

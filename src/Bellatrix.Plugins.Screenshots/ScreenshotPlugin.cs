@@ -52,7 +52,7 @@ public class ScreenshotPlugin : Plugin
         }
         catch (Exception ex)
         {
-            Logger.LogWarning("Failed to take screenshot due to error: " + ex.Message);
+            Logger.LogWarning("Failed to take screenshot due to error: {0}", ex.Message);
 
             // Ignore since it is failing often because of bugs in Remote driver for Chrome
         }

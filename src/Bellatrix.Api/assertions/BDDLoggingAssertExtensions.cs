@@ -41,7 +41,7 @@ public class BDDLoggingAssertExtensions : AssertExtensionsEventHandlers
 
     protected override void AssertStatusCodeEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation("Assert response status code is equal to {0}.", arg.ActionValue);
 
-    protected override void AssertSuccessStatusCodeEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation($"Assert response status code is successfull.");
+    protected override void AssertSuccessStatusCodeEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation("Assert response status code is successfull.");
 
-    protected override void AssertSchemaEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation($"Assert response is compatible to specified schema.");
+    protected override void AssertSchemaEventHandler(object sender, ApiAssertEventArgs arg) => Logger.LogInformation("Assert response is compatible to specified schema.");
 }

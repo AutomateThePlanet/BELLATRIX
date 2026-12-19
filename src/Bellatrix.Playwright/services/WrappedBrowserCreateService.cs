@@ -110,14 +110,14 @@ public static class WrappedBrowserCreateService
                 if (WebSettings.ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = WebSettings.ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     args.Add(WebSettings.ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (WebSettings.ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = WebSettings.ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     args.Add($"load-extension={unpackedExtensionPath}");
                 }
 
@@ -151,14 +151,14 @@ public static class WrappedBrowserCreateService
                 if (WebSettings.ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = WebSettings.ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     args.Add(WebSettings.ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (WebSettings.ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = WebSettings.ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     args.Add($"load-extension={unpackedExtensionPath}");
                 }
 
@@ -183,14 +183,14 @@ public static class WrappedBrowserCreateService
                 if (WebSettings.ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = WebSettings.ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     args.Add(WebSettings.ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (WebSettings.ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = WebSettings.ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     args.Add($"load-extension={unpackedExtensionPath}");
                 }
 
@@ -220,14 +220,14 @@ public static class WrappedBrowserCreateService
                 if (WebSettings.ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = WebSettings.ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     args.Add(WebSettings.ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (WebSettings.ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = WebSettings.ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     args.Add($"load-extension={unpackedExtensionPath}");
                 }
 

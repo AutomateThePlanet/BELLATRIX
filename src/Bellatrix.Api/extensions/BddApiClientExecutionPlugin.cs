@@ -33,10 +33,10 @@ public class BddApiClientExecutionPlugin : ApiClientExecutionPlugin
             }
         }
 
-        Logger.LogInformation(sb.ToString().TrimEnd());
+        Logger.LogInformation("{0}", sb.ToString().TrimEnd());
     }
 
-    protected override void OnRequestMade(object sender, ResponseEventArgs responseEventArgs) => Logger.LogInformation($"Response of request {responseEventArgs.Response.Request.Method} against resource {responseEventArgs.RequestUri} - {responseEventArgs.Response.ResponseStatus}");
+    protected override void OnRequestMade(object sender, ResponseEventArgs responseEventArgs) => Logger.LogInformation("Response of request {0} against resource {1} - {2}", responseEventArgs.Response.Request.Method, responseEventArgs.RequestUri, responseEventArgs.Response.ResponseStatus);
 
-    protected override void OnRequestFailed(object sender, ResponseEventArgs responseEventArgs) => Logger.LogInformation($"Request Failed {responseEventArgs.Response.Request.Method} on URL {responseEventArgs.RequestUri} - {responseEventArgs.Response.ResponseStatus} {responseEventArgs.Response.ErrorMessage}");
+    protected override void OnRequestFailed(object sender, ResponseEventArgs responseEventArgs) => Logger.LogInformation("Request Failed {0} on URL {1} - {2} {3}", responseEventArgs.Response.Request.Method, responseEventArgs.RequestUri, responseEventArgs.Response.ResponseStatus, responseEventArgs.Response.ErrorMessage);
 }

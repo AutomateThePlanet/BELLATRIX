@@ -172,7 +172,7 @@ public static class DesktopPluginsConfiguration
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex.ToString());
+            Logger.LogError("{0}", ex.ToString());
         }
     }
 }

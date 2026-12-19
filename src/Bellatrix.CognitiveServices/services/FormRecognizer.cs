@@ -49,25 +49,25 @@ public class FormRecognizer
         {
             Assert.AreEqual(expectedAnalyzedFile[i].Lines.Count, actualAnalyzedFile[i].Lines.Count, "The number of lines are different.");
 
-            Logger.LogInformation($"Form Page {expectedAnalyzedFile[i].PageNumber} has {expectedAnalyzedFile[i].Lines.Count} lines.");
+            Logger.LogInformation("Form Page {0} has {1} lines.", expectedAnalyzedFile[i].PageNumber, expectedAnalyzedFile[i].Lines.Count);
 
             for (int l = 0; i < expectedAnalyzedFile[i].Lines.Count; l++)
             {
                 FormLine expectedLine = expectedAnalyzedFile[i].Lines[l];
-                Logger.LogInformation($"  Expected Line {l} has {expectedLine.Words.Count} {(expectedLine.Words.Count == 1 ? "word" : "words")}, and text: '{expectedLine.Text}'.");
+                Logger.LogInformation("  Expected Line {0} has {1} {2}, and text: '{3}'.", l, expectedLine.Words.Count, (expectedLine.Words.Count == 1 ? "word" : "words"), expectedLine.Text);
                 Logger.LogInformation("    Its bounding box is:");
-                Logger.LogInformation($"    Upper left => X: {expectedLine.BoundingBox[0].X}, Y= {expectedLine.BoundingBox[0].Y}");
-                Logger.LogInformation($"    Upper right => X: {expectedLine.BoundingBox[1].X}, Y= {expectedLine.BoundingBox[1].Y}");
-                Logger.LogInformation($"    Lower right => X: {expectedLine.BoundingBox[2].X}, Y= {expectedLine.BoundingBox[2].Y}");
-                Logger.LogInformation($"    Lower left => X: {expectedLine.BoundingBox[3].X}, Y= {expectedLine.BoundingBox[3].Y}");
+                Logger.LogInformation("    Upper left => X: {0}, Y= {1}", expectedLine.BoundingBox[0].X, expectedLine.BoundingBox[0].Y);
+                Logger.LogInformation("    Upper right => X: {0}, Y= {1}", expectedLine.BoundingBox[1].X, expectedLine.BoundingBox[1].Y);
+                Logger.LogInformation("    Lower right => X: {0}, Y= {1}", expectedLine.BoundingBox[2].X, expectedLine.BoundingBox[2].Y);
+                Logger.LogInformation("    Lower left => X: {0}, Y= {1}", expectedLine.BoundingBox[3].X, expectedLine.BoundingBox[3].Y);
 
                 FormLine actualLine = actualAnalyzedFile[i].Lines[l];
-                Logger.LogInformation($"  Expected Line {l} has {actualLine.Words.Count} {(actualLine.Words.Count == 1 ? "word" : "words")}, and text: '{actualLine.Text}'.");
+                Logger.LogInformation("  Expected Line {0} has {1} {2}, and text: '{3}'.", l, actualLine.Words.Count, (actualLine.Words.Count == 1 ? "word" : "words"), actualLine.Text);
                 Logger.LogInformation("    Its bounding box is:");
-                Logger.LogInformation($"    Upper left => X: {actualLine.BoundingBox[0].X}, Y= {actualLine.BoundingBox[0].Y}");
-                Logger.LogInformation($"    Upper right => X: {actualLine.BoundingBox[1].X}, Y= {actualLine.BoundingBox[1].Y}");
-                Logger.LogInformation($"    Lower right => X: {actualLine.BoundingBox[2].X}, Y= {actualLine.BoundingBox[2].Y}");
-                Logger.LogInformation($"    Lower left => X: {actualLine.BoundingBox[3].X}, Y= {actualLine.BoundingBox[3].Y}");
+                Logger.LogInformation("    Upper left => X: {0}, Y= {1}", actualLine.BoundingBox[0].X, actualLine.BoundingBox[0].Y);
+                Logger.LogInformation("    Upper right => X: {0}, Y= {1}", actualLine.BoundingBox[1].X, actualLine.BoundingBox[1].Y);
+                Logger.LogInformation("    Lower right => X: {0}, Y= {1}", actualLine.BoundingBox[2].X, actualLine.BoundingBox[2].Y);
+                Logger.LogInformation("    Lower left => X: {0}, Y= {1}", actualLine.BoundingBox[3].X, actualLine.BoundingBox[3].Y);
 
                 Assert.AreEqual(expectedLine.BoundingBox[0].X, actualLine.BoundingBox[0].X, delta);
                 Assert.AreEqual(expectedLine.BoundingBox[0].Y, actualLine.BoundingBox[0].Y, delta);

@@ -44,7 +44,7 @@ public class QTestTestCaseManagementService : ITestCaseManagementService
         }
         catch (Exception ex)
         {
-            Logger.LogError($"qTest Login was unsuccesful, {ex.Message}");
+            Logger.LogError("qTest Login was unsuccesful, {0}", ex.Message);
         }
     }
 
