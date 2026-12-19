@@ -24,8 +24,8 @@ name: Tests on Windows
 #
 # Run here: tests/Bellatrix.Web.Tests, Selenium with headed Edge on the runner's desktop session, local test pages;
 # src/Bellatrix.Playwright.Tests, Playwright with the Chrome and Edge installed on the runner (no browser download), local test pages;
-# tests/Bellatrix.API.Tests, against the MediaStore test API (Bellatrix.API.DemoApps, net6.0) that the test assembly
-# starts on http://localhost:60715.
+# tests/Bellatrix.API.Tests, against the MediaStore test API (Bellatrix.API.DemoApps, built and run on net10.0) that the test assembly
+# starts on the port of apiSettings.baseUrl (http://127.0.0.1:15715; 60714/60715 can be inside a Windows excluded port range).
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -42,10 +42,7 @@ jobs:
       - name: Setup .NET 10 SDK
         uses: actions/setup-dotnet@v4
         with:
-          # 6.0.x: runtime for the MediaStore test API that tests/Bellatrix.API.Tests starts.
-          dotnet-version: |
-            6.0.x
-            10.0.x
+          dotnet-version: 10.0.x
       - name: Install dependencies
         run: dotnet restore
       - name: Build
