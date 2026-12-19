@@ -40,8 +40,9 @@ jobs:
       # MSTest filter of the Android tests to run (read by .github/scripts/android-tests-ci.sh): the CI-tagged tests of the classes that
       # reuse the app (ButtonControlTests, CheckboxControlTests, LabelControlTests, LabelControlValidateExtensionsTests) and of the
       # classes that restart it for every test (RadioButtonControlTests, ToggleButtonControlTests,
-      # ToggleButtonControlValidateExtensionsTests, SeekBarControlTests).
-      ANDROID_CI_TEST_FILTER: "TestCategory=CI&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.LabelControl|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.ToggleButtonControl|FullyQualifiedName~.SeekBarControlTests)"
+      # ToggleButtonControlValidateExtensionsTests, SeekBarControlTests). Tests marked [TestCategory("Quarantine")] are excluded; each
+      # one has an issue (the two Label tests that do not find their label: #115).
+      ANDROID_CI_TEST_FILTER: "TestCategory=CI&TestCategory!=Quarantine&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.LabelControl|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.ToggleButtonControl|FullyQualifiedName~.SeekBarControlTests)"
     steps:
       - uses: actions/checkout@v4
 

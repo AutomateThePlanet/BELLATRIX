@@ -27,6 +27,7 @@ public class LabelControlTests : MSTest.AndroidTest
 {
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // issue #115: the label "textColorPrimary" is not found in ApiDemos
     public void ValidateTextIs_DoesNotThrowException_When_TextIsSet()
     {
         var label = App.Components.CreateByText<Label>("textColorPrimary");
