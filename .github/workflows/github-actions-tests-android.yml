@@ -1,0 +1,106 @@
+name: Tests on Android
+
+# Android tests of tests/Bellatrix.Mobile.Android.Tests in GitHub Actions: Appium 3 + the uiautomator2 driver, an x86_64
+# emulator (API 34) and the ApiDemos app of the Bellatrix.Mobile.DemoApps package, so no emulator is needed on a developer
+# machine. Only a small CI-tagged subset runs (ANDROID_CI_TEST_FILTER): classes that restart the app for every test
+# and classes that reuse it, which is what the driver dispose of issue #63 depends on.
+#
+# It does not run on every push: only by hand (workflow_dispatch), nightly (GitHub starts scheduled runs from the default
+# branch only), and on pull requests that change the Mobile code, the Android tests or this workflow. Do not make it a
+# required check. The Windows workflow (github-actions-tests-on-windows.yml) does not run these tests.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 3 * * *'
+  pull_request:
+    paths:
+      - '.github/workflows/github-actions-tests-android.yml'
+      - '.github/scripts/android-tests-ci.sh'
+      - 'src/Bellatrix.Mobile/**'
+      - 'tests/Bellatrix.Mobile.Android.Tests/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # Pinned: the last uiautomator2 driver line that supports Appium 3 (its newer lines need Appium 4).
+      APPIUM_VERSION: 3.9.1
+      UIAUTOMATOR2_VERSION: 8.7.3
+      # MSTest filter of the Android tests to run (read by .github/scripts/android-tests-ci.sh): the CI-tagged tests of two classes that
+      # reuse the app (ButtonControlTests, CheckboxControlTests) and two that restart it for every test (RadioButtonControlTests,
+      # SeekBarControlTests). Tests with GetText in the name are left out: the GetText of the Android controls calls itself
+      # (Button, CheckBox, Label, ...) and the stack overflow takes the whole test run down.
+      ANDROID_CI_TEST_FILTER: "TestCategory=CI&FullyQualifiedName!~GetText&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.SeekBarControlTests)"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the Android tests
+        run: dotnet build tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug
+
+      - name: Install Appium and the uiautomator2 driver
+        run: |
+          npm install --global "appium@${APPIUM_VERSION}"
+          appium driver install "uiautomator2@${UIAUTOMATOR2_VERSION}"
+          appium --version
+          appium driver list --installed
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Android tests (emulator + Appium)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          # The plain system image: no Google apps, so a lighter launcher (a cold-booted google_apis image showed
+          # "Pixel Launcher isn't responding" on top of the app).
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          emulator-boot-timeout: 600
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/android-tests-ci.sh
+
+      # A test run that did not happen must not look like a pass.
+      - name: Android tests ran (none skipped)
+        if: always()
+        shell: pwsh
+        run: |
+          $trx = "artifacts/test-results/android.trx"
+          if (-not (Test-Path $trx)) { throw "No android.trx: the Android tests did not run." }
+          [xml]$x = Get-Content $trx
+          $c = $x.TestRun.ResultSummary.Counters
+          Write-Host "total=$($c.total) executed=$($c.executed) passed=$($c.passed) failed=$($c.failed)"
+          if ([int]$c.passed -lt 1 -or [int]$c.executed -ne [int]$c.total) { throw "The Android tests were skipped or did not run." }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-tests-results
+          path: |
+            artifacts/test-results/*.trx
+            artifacts/android-tests/*
