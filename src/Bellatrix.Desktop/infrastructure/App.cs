@@ -141,7 +141,8 @@ public class App : IDisposable
 
     public static void StopAppiumServer()
     {
-        ProcessProvider.CloseProcess(_appiumServerProcess);
+        // CloseProcess only releases the handle; the server (powershell.exe running appium, and the node process below it) started by StartAppiumServer is stopped with its child processes.
+        ProcessProvider.StopProcessTree(_appiumServerProcess);
     }
 
     public void AddAdditionalCapability(string name, object value)

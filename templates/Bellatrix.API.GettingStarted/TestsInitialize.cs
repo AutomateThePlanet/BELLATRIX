@@ -31,6 +31,7 @@ public class TestsInitialize
     [AssemblyCleanup]
     public static void AssemblyCleanUp()
     {
-        ProcessProvider.CloseProcess(_testApiProcess);
+        // CloseProcess only releases the handle: the test API (a child of "dotnet run") would keep running after the tests.
+        ProcessProvider.StopProcessTree(_testApiProcess);
     }
 }
