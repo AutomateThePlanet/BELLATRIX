@@ -22,19 +22,27 @@ public static class DisposeDriverService
     public static void DisposeAndroid(ServicesCollection childContainer)
     {
         var androidDriver = childContainer.Resolve<AndroidDriver>();
-        androidDriver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
-        androidDriver?.Quit();
-        androidDriver?.Dispose();
-        childContainer.UnregisterSingleInstance<AndroidDriver>();
+        try
+        {
+            androidDriver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
+            androidDriver?.Quit();
+            androidDriver?.Dispose();
+        }
+        finally
+        {
+            childContainer.UnregisterSingleInstance<AndroidDriver>();
+            ReleaseFromMainAndCurrent(androidDriver);
+        }
     }
 
     public static void DisposeAllAndroid()
     {
         foreach (var childContainer in ServicesCollection.Main.GetChildServicesCollections())
         {
+            AndroidDriver driver = null;
             try
             {
-                var driver = childContainer.Resolve<AndroidDriver>();
+                driver = childContainer.Resolve<AndroidDriver>();
                 driver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
                 driver?.Quit();
                 driver?.Dispose();
@@ -44,12 +52,28 @@ public static class DisposeDriverService
             {
                 System.Diagnostics.Debug.WriteLine(ex);
             }
+            finally
+            {
+                ReleaseFromMainAndCurrent(driver);
+            }
         }
 
-        var webDriver = ServicesCollection.Main.Resolve<AndroidDriver>();
-        webDriver?.Quit();
-        webDriver?.Dispose();
-        ServicesCollection.Main.UnregisterSingleInstance<AndroidDriver>();
+        AndroidDriver webDriver = null;
+        try
+        {
+            webDriver = ServicesCollection.Main.Resolve<AndroidDriver>();
+            webDriver?.Quit();
+            webDriver?.Dispose();
+        }
+        catch (System.Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+        finally
+        {
+            ReleaseFromMainAndCurrent(webDriver);
+            ServicesCollection.Main.UnregisterSingleInstance<AndroidDriver>();
+        }
     }
 
     public static void CloseAndroidApp(ServicesCollection childContainer)
@@ -63,9 +87,10 @@ public static class DisposeDriverService
     {
         foreach (var childContainer in ServicesCollection.Main.GetChildServicesCollections())
         {
+            IOSDriver driver = null;
             try
             {
-                var driver = childContainer.Resolve<IOSDriver>();
+                driver = childContainer.Resolve<IOSDriver>();
                 driver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
                 driver?.Quit();
                 driver?.Dispose();
@@ -75,25 +100,69 @@ public static class DisposeDriverService
             {
                 System.Diagnostics.Debug.WriteLine(ex);
             }
+            finally
+            {
+                ReleaseFromMainAndCurrent(driver);
+            }
         }
 
-        var webDriver = ServicesCollection.Main.Resolve<IOSDriver>();
-        webDriver?.Quit();
-        webDriver?.Dispose();
-        ServicesCollection.Main.UnregisterSingleInstance<IOSDriver>();
+        IOSDriver webDriver = null;
+        try
+        {
+            webDriver = ServicesCollection.Main.Resolve<IOSDriver>();
+            webDriver?.Quit();
+            webDriver?.Dispose();
+        }
+        catch (System.Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine(ex);
+        }
+        finally
+        {
+            ReleaseFromMainAndCurrent(webDriver);
+            ServicesCollection.Main.UnregisterSingleInstance<IOSDriver>();
+        }
     }
 
     public static void DisposeIOS(ServicesCollection childContainer)
     {
         var iosDriver = childContainer.Resolve<IOSDriver>();
-        iosDriver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
-        iosDriver?.Quit();
-        childContainer.UnregisterSingleInstance<IOSDriver>();
+        try
+        {
+            iosDriver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
+            iosDriver?.Quit();
+        }
+        finally
+        {
+            childContainer.UnregisterSingleInstance<IOSDriver>();
+            ReleaseFromMainAndCurrent(iosDriver);
+        }
     }
 
     public static void CloseIOSApp(ServicesCollection childContainer)
     {
         var iosDriver = childContainer.Resolve<IOSDriver>();
         iosDriver?.TerminateApp(childContainer.Resolve<AppConfiguration>("_currentAppConfiguration").AppId);
+    }
+
+    // TestExecutionEngine.StartApp registers the driver on the test container and on ServicesCollection.Current (Main outside a test).
+    // AndroidDriver and IOSDriver are concrete classes, so after the quit that registration is replaced by a null one (it is not just
+    // removed: the container would try to construct a new driver on the next resolve), and a later dispose of Main or Current
+    // (DisposeAll..., TestExecutionEngine.Dispose) finds nothing to quit a second time.
+    private static void ReleaseFromMainAndCurrent<TDriver>(TDriver disposedDriver)
+        where TDriver : class
+    {
+        if (disposedDriver == null)
+        {
+            return;
+        }
+
+        foreach (var collection in new[] { ServicesCollection.Main, ServicesCollection.Current })
+        {
+            if (ReferenceEquals(collection?.Resolve<TDriver>(), disposedDriver))
+            {
+                collection.RegisterNull<TDriver>();
+            }
+        }
     }
 }
