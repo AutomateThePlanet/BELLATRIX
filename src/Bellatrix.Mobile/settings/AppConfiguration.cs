@@ -106,7 +106,7 @@ public class AppConfiguration : IEquatable<AppConfiguration>
             var executionFolder = ExecutionDirectoryResolver.GetDriverExecutablePath();
             _appPath = _appPath.Replace("AssemblyFolder", executionFolder);
 
-            if (RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.OSX))
+            if (!RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
             {
                 _appPath = _appPath.Replace('\\', '/');
             }

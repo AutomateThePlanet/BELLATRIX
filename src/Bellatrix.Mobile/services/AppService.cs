@@ -45,7 +45,7 @@ public class AppService<TDriver, TComponent> : MobileService<TDriver, TComponent
 
     public void InstallApp(string appPath)
     {
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
             appPath = appPath.Replace('\\', '/');
         }

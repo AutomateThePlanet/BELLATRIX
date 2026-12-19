@@ -373,7 +373,7 @@ public class AppWorkflowPlugin : Plugin
             var executionFolder = ExecutionDirectoryResolver.GetDriverExecutablePath();
             option = option.Replace("AssemblyFolder", executionFolder);
 
-            if (RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.OSX))
+            if (!RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
             {
                 option = option.Replace('\\', '/');
             }
