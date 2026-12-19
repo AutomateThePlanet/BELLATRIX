@@ -1,0 +1,15 @@
+<Project>
+  <!-- Test projects only, Windows only (not libraries, not templates: consumers may be on macOS/Linux).
+       Copy only the win-x64 native assets (ONNX Runtime, SQLite, ...) instead of every runtimes/<rid> folder; bin paths stay the same.
+       src/Bellatrix.Playwright.Tests lives outside tests/ and imports this file from its project file. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+  </PropertyGroup>
+
+  <!-- Do not copy the localized resource folders (cs, de, ja, ru, ...) of the dependencies. -->
+  <PropertyGroup>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>
