@@ -72,6 +72,35 @@ public static class ProcessProvider
         process?.Dispose();
     }
 
+    /// <summary>Stops the process that was started by the caller together with its child processes (the whole tree below its PID),
+    /// and nothing else. Unlike <see cref="CloseProcess"/>, which only releases the handle, the process is really terminated.</summary>
+    /// <param name="process">A process object returned by one of the Start methods of this class.</param>
+    public static void StopProcessTree(Process process)
+    {
+        if (process == null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+
+            process.WaitForExit(10000);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException || ex is System.ComponentModel.Win32Exception || ex is AggregateException)
+        {
+            // the process (or one of its children) exited by itself while it was being stopped
+        }
+        finally
+        {
+            process.Dispose();
+        }
+    }
+
     public static Process GetCurrentProcess() => Process.GetCurrentProcess();
 
     public static string GetEntryProcessApplicationPath()
