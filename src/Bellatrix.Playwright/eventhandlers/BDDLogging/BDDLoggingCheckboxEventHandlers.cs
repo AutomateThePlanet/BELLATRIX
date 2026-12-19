@@ -19,7 +19,7 @@ namespace Bellatrix.Playwright.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingCheckboxEventHandlers : CheckboxEventHandlers
 {
-    protected override void CheckingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Check {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void CheckingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Check {0}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.Element.ComponentName);
 
-    protected override void UncheckingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Uncheck {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void UncheckingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Uncheck {0}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.Element.ComponentName);
 }

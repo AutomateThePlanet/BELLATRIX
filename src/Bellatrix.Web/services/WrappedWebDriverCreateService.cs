@@ -254,14 +254,14 @@ public static class WrappedWebDriverCreateService
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     chromeOptions.AddExtension(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     chromeOptions.AddArguments($"load-extension={unpackedExtensionPath}");
                 }
 
@@ -316,14 +316,14 @@ public static class WrappedWebDriverCreateService
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     chromeHeadlessOptions.AddExtension(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     chromeHeadlessOptions.AddArguments($"load-extension={unpackedExtensionPath}");
                 }
 
@@ -383,7 +383,7 @@ public static class WrappedWebDriverCreateService
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath != null)
                 {
-                    Logger.LogError($"Packed Extension loading not supported in Firefox!");
+                    Logger.LogError("Packed Extension loading not supported in Firefox!");
 
                     // 05-Nov-2020 navramov: Extension loading does not work
                     ////string packedExtensionPath = ConfigurationService.GetSection<WebSettings>().Firefox.PackedExtensionPath.NormalizeAppPath();
@@ -393,7 +393,7 @@ public static class WrappedWebDriverCreateService
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath != null)
                 {
-                    Logger.LogError($"Unpacked Extension loading not supported in Firefox!");
+                    Logger.LogError("Unpacked Extension loading not supported in Firefox!");
                 }
 
                 var firefoxTimeout = TimeSpan.FromSeconds(180);
@@ -417,13 +417,13 @@ public static class WrappedWebDriverCreateService
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     firefoxHeadlessOptions.Profile.AddExtension(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath != null)
                 {
-                    Logger.LogError($"Unpacked Extension loading not supported in Firefox!");
+                    Logger.LogError("Unpacked Extension loading not supported in Firefox!");
                 }
 
                 var service = FirefoxDriverService.CreateDefaultService();
@@ -463,14 +463,14 @@ public static class WrappedWebDriverCreateService
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     edgeOptions.AddExtension(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     edgeOptions.AddArguments($"load-extension={unpackedExtensionPath}");
                 }
 
@@ -511,14 +511,14 @@ public static class WrappedWebDriverCreateService
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath != null)
                 {
                     string packedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load packed extension from path: {packedExtensionPath}");
+                    Logger.LogInformation("Trying to load packed extension from path: {0}", packedExtensionPath);
                     edgeHeadlessOptions.AddExtension(ConfigurationService.GetSection<WebSettings>().ExecutionSettings.PackedExtensionPath);
                 }
 
                 if (ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath != null)
                 {
                     string unpackedExtensionPath = ConfigurationService.GetSection<WebSettings>().ExecutionSettings.UnpackedExtensionPath.NormalizeAppPath();
-                    Logger.LogInformation($"Trying to load unpacked extension from path: {unpackedExtensionPath}");
+                    Logger.LogInformation("Trying to load unpacked extension from path: {0}", unpackedExtensionPath);
                     edgeHeadlessOptions.AddExtensionPath(unpackedExtensionPath);
                 }
 

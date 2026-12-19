@@ -19,7 +19,7 @@ namespace Bellatrix.Playwright.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingSelectEventHandlers : SelectEventHandlers
 {
-    protected override void SelectingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Select '{arg.ActionValue}' from {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void SelectingEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Select '{0}' from {1}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 
-    protected override void FailedSelectionEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Selecting '{arg.ActionValue}' from {arg.Element.ComponentName} failed.".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void FailedSelectionEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Selecting '{0}' from {1} failed.".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 }

@@ -73,7 +73,7 @@ public class DynamicTestCasesPlugin : Plugin
         }
         catch (Exception ex)
         {
-            Logger.LogError($"Test case failed to update, {ex.Message}");
+            Logger.LogError("Test case failed to update, {0}", ex.Message);
         }
 
         _dynamicTestCasesService?.ResetContext();

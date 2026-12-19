@@ -19,5 +19,5 @@ namespace Bellatrix.Playwright.Extensions.Controls.Controls.EventHandlers;
 
 public class BDDLoggingNumberEventHandlers : NumberEventHandlers
 {
-    protected override void SettingNumberEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation($"Set '{arg.ActionValue}' into {arg.Element.ComponentName}".AddUrlOrPageToBddLogging(arg.Element.PageName));
+    protected override void SettingNumberEventHandler(object sender, ComponentActionEventArgs arg) => Logger.LogInformation("Set '{0}' into {1}".AddUrlOrPageToBddLogging(arg.Element.PageName), arg.ActionValue, arg.Element.ComponentName);
 }

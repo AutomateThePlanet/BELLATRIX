@@ -121,7 +121,7 @@ public static class ZephyrApiService
 
             if (status == null)
             {
-                Logger.LogInformation($"Could not find a status in project {projectKey} with the provided status name: {statusName}");
+                Logger.LogInformation("Could not find a status in project {0} with the provided status name: {1}", projectKey, statusName);
             }
             else
             {
