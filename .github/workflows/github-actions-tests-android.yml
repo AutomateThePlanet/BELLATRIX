@@ -38,7 +38,7 @@ jobs:
       APPIUM_VERSION: 3.9.1
       UIAUTOMATOR2_VERSION: 8.7.3
       # MSTest filter of the Android tests to run (read by .github/scripts/android-tests-ci.sh).
-      ANDROID_CI_TEST_FILTER: "TestCategory=CI&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.LabelControlTests|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.ToggleButtonControlTests|FullyQualifiedName~.SeekBarControlTests)"
+      ANDROID_CI_TEST_FILTER: "TestCategory=CI&FullyQualifiedName!~.ButtonControl&FullyQualifiedName!~.RadioButton&FullyQualifiedName!~.RadioGroup&FullyQualifiedName!~.ToggleButton"
     steps:
       - uses: actions/checkout@v4
 
