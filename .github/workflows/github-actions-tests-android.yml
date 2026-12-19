@@ -37,11 +37,12 @@ jobs:
       # Pinned: the last uiautomator2 driver line that supports Appium 3 (its newer lines need Appium 4).
       APPIUM_VERSION: 3.9.1
       UIAUTOMATOR2_VERSION: 8.7.3
-      # MSTest filter of the Android tests to run (read by .github/scripts/android-tests-ci.sh): the CI-tagged tests of two classes that
-      # reuse the app (ButtonControlTests, CheckboxControlTests) and two that restart it for every test (RadioButtonControlTests,
-      # SeekBarControlTests). Tests with GetText in the name are left out: the GetText of the Android controls calls itself
-      # (Button, CheckBox, Label, ...) and the stack overflow takes the whole test run down.
-      ANDROID_CI_TEST_FILTER: "TestCategory=CI&FullyQualifiedName!~GetText&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.SeekBarControlTests)"
+      # MSTest filter of the Android tests to run (read by .github/scripts/android-tests-ci.sh): the CI-tagged tests of the classes that
+      # reuse the app (ButtonControlTests, CheckboxControlTests, LabelControlTests, LabelControlValidateExtensionsTests) and of the
+      # classes that restart it for every test (RadioButtonControlTests, ToggleButtonControlTests,
+      # ToggleButtonControlValidateExtensionsTests, SeekBarControlTests). Tests marked [TestCategory("Quarantine")] are excluded; each
+      # one has an issue (the two Label tests that do not find their label: #115).
+      ANDROID_CI_TEST_FILTER: "TestCategory=CI&TestCategory!=Quarantine&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.LabelControl|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.ToggleButtonControl|FullyQualifiedName~.SeekBarControlTests)"
     steps:
       - uses: actions/checkout@v4
 

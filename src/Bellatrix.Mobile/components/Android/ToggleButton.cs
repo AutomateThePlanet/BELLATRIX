@@ -46,7 +46,7 @@ public class ToggleButton : AndroidComponent, IComponentDisabled, IComponentOn, 
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]

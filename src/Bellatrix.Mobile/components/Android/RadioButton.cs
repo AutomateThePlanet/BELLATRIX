@@ -32,7 +32,7 @@ public class RadioButton : AndroidComponent, IComponentDisabled, IComponentCheck
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     public virtual void Click()

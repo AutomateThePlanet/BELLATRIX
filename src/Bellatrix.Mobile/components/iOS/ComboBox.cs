@@ -42,7 +42,7 @@ public class ComboBox : IOSComponent, IComponentDisabled, IComponentText
 
     public new virtual string GetText()
     {
-        var result = GetText();
+        var result = base.GetText();
         if (string.IsNullOrEmpty(result))
         {
             var textField = this.CreateByClass<TextField>("android.widget.TextView");

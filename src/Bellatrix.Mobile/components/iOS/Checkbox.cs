@@ -47,7 +47,7 @@ public class CheckBox : IOSComponent, IComponentDisabled, IComponentChecked, ICo
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]

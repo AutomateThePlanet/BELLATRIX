@@ -21,6 +21,6 @@ public class Label : IOSComponent, IComponentText
 {
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 }
