@@ -46,7 +46,7 @@ public class Switch : AndroidComponent, IComponentDisabled, IComponentOn, ICompo
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]

@@ -33,7 +33,7 @@ public class RadioButton : IOSComponent, IComponentDisabled, IComponentChecked, 
 
     public new string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     public virtual void Click()

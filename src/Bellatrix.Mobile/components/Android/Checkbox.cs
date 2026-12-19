@@ -46,7 +46,7 @@ public class CheckBox : AndroidComponent, IComponentDisabled, IComponentChecked,
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]

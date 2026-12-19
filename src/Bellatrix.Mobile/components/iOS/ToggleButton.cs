@@ -47,7 +47,7 @@ public class ToggleButton : IOSComponent, IComponentDisabled, IComponentOn, ICom
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]

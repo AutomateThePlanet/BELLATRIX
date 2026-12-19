@@ -31,7 +31,7 @@ public class ImageButton : AndroidComponent, IComponentDisabled, IComponentText
 
     public new virtual string GetText()
     {
-        return GetText();
+        return base.GetText();
     }
 
     [DebuggerBrowsable(DebuggerBrowsableState.Never)]
