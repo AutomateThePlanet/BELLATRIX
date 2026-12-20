@@ -14,6 +14,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Bellatrix.Mobile.Android.Tests;
@@ -108,6 +109,50 @@ public class Controls1DiagnosticsTests : MSTest.AndroidTest
         try { current = activity(); } catch (Exception ex) { current = $"activity failed: {ex.Message.Split('\n')[0]}"; }
         Write($"failure-{name}.xml", source);
         Write($"failure-{name}-activity.txt", current);
+
+        // On the CI runner adb is on the PATH: what the screen shows, and whether the soft keyboard is up.
+        Write($"failure-{name}-ime.txt", Adb("shell dumpsys input_method") is var ime ? string.Join(Environment.NewLine, ime.Split('\n').Where(l => l.Contains("mInputShown") || l.Contains("mImeWindowVis") || l.Contains("isShowing") || l.Contains("mServedView")).Take(12)) : string.Empty);
+        Write($"failure-{name}-focus.txt", string.Join(Environment.NewLine, Adb("shell dumpsys window").Split('\n').Where(l => l.Contains("mCurrentFocus") || l.Contains("mFocusedApp") || l.Contains("InputMethod")).Take(12)));
+        try
+        {
+            var psi = new ProcessStartInfo("adb", "exec-out screencap -p") { RedirectStandardOutput = true, UseShellExecute = false };
+            using var process = Process.Start(psi);
+            using var file = File.Create(Path.Combine(OutputDirectory(), $"failure-{name}.png"));
+            process.StandardOutput.BaseStream.CopyTo(file);
+            process.WaitForExit(20000);
+        }
+        catch (Exception ex)
+        {
+            Write($"failure-{name}-screenshot.txt", ex.Message);
+        }
+    }
+
+    private static string Adb(string arguments)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("adb", arguments) { RedirectStandardOutput = true, UseShellExecute = false };
+            using var process = Process.Start(psi);
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit(20000);
+            return output;
+        }
+        catch (Exception ex)
+        {
+            return $"adb failed: {ex.Message}";
+        }
+    }
+
+    private static string OutputDirectory()
+    {
+        var dir = Environment.GetEnvironmentVariable("ANDROID_DIAGNOSTICS_DIR");
+        if (string.IsNullOrEmpty(dir))
+        {
+            dir = Path.Combine(Path.GetTempPath(), "android-diagnostics");
+        }
+
+        Directory.CreateDirectory(dir);
+        return dir;
     }
 
     private static void Write(string fileName, string content)
