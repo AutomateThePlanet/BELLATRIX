@@ -5,56 +5,54 @@
     <Configurations>DEBUG;STAGE;QA;LOCAL</Configurations>
   </PropertyGroup>
   <PropertyGroup>
-    <Version>3.9.6.0</Version>
+    <Version>4.6.0.0</Version>
     <Authors>Automate The Planet Ltd.</Authors>
     <Company>Automate The Planet Ltd.</Company>
     <Product>Bellatrix Test Framework</Product>
-    <AssemblyVersion>3.9.6.0</AssemblyVersion>
-    <FileVersion>3.9.6.0</FileVersion>
+    <AssemblyVersion>4.6.0.0</AssemblyVersion>
+    <FileVersion>4.6.0.0</FileVersion>
     <NeutralLanguage>en</NeutralLanguage>
     <Copyright>Automate The Planet Ltd. 2026</Copyright>
     <PackageReleaseNotes>
-      Selenium
-      - Selenium.WebDriver 4.43.0 (was 4.39.0). The DevTools domains of the Web DevToolsService (DevToolsSessionDomains) are now OpenQA.Selenium.DevTools.V147 (was V143). Selenium.WebDriver 4.44 and later renamed the assembly and need Appium.WebDriver 9, so 4.43.0 is the latest version that works with Appium.WebDriver 8.1.0 used by Desktop and Mobile.
-      Desktop
-      - Multiple applications in one test: [App("name")] now resolves the app from the new desktopSettings.applicationsSettings section. Existing [App(appPath)] usage works as before.
-      - App.SwitchApp(name) starts another application, or switches to it if already open, and can switch back. Applications opened this way are closed after each test.
-      - App.CloseOrKill(name, closeThroughUi) closes an application through its UI and kills the process if it does not exit. Requires Appium started with --allow-insecure &lt;driver&gt;:power_shell.
-      - Choose the Appium Windows driver in config: executionSettings.automationName ("NovaWindows" by default, or "Windows").
-      - Optional executionSettings.maximizeOnStart maximizes the application window after start (off by default).
-      API
-      - Optional apiSettings.ignoreCertificateErrors to accept self-signed certificates, e.g. in local environments (off by default).
-      - BDD logging of API assertions no longer throws when an asserted value (response content, header, cookie) contains braces.
-      BDD logging
-      - The Web, Desktop and Mobile BDD logging no longer throws a FormatException when a logged value (component name, page name, typed or asserted value, exception message) contains braces: the values are passed to the logger as format arguments instead of being written into the format string.
-      Core
-      - ConfigurationService.GetSection&lt;T&gt;(sectionName) reads a configuration section by name.
-      - BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
-      Web
-      - Driver and browser cleanup only kills the chromedriver, msedgedriver, geckodriver and other drivers started by the running test process (its process tree), and nothing is killed before the first driver of the run was started. It used to kill every driver on Windows (every driver and browser started after the first driver of the run on macOS), including those of the user, other tools and parallel runs. Behaviour change: leftover drivers from an earlier crashed run are no longer swept.
-      Playwright
-      - Browser cleanup only kills browsers started by the running test process (its process tree). It used to kill every chrome, msedge, firefox and playwright process that started after the first browser of the run, including browsers started by the user or other tools.
-      - Highlighting an element no longer leaves an inline background style on it (the computed value was written back as the original).
-      - GetReadonlyAttribute and GetRequiredAttribute return true for a boolean attribute that is present (Playwright returns an empty string for it, which was read as absent).
-      - Component.GetAttribute returns what WebDriver returns (the live DOM property such as the value after typing, the default size, rows or cols, "true" or null for a boolean property, otherwise the attribute), as the Selenium based Component does. WrappedElement.GetAttribute still returns only the markup attribute. Anchor.Href is null when the anchor has no href.
-      - A WebElement locator that matches several elements no longer behaves as if it matched one: CreateAll*, GetAllOptions, Count, Nth, Last and AllInnerTexts returned at most the first element since the single-match fix.
-      - Microsoft.Playwright 1.66.0 (was 1.57.0). The options parameter of BrowserContext.ExposeBinding and BrowserPage.ExposeBinding was removed because Playwright removed its Handle option.
-      LLM
-      - The local locator cache, the self-healing and the failure analysis services are safe for parallel tests: every operation uses its own database context instead of one shared static context.
-      - The Semantic Kernel plugins of the Web, Playwright, Desktop and Mobile plugin configurations are imported into the kernel of every thread that uses the LLM features, not only the thread that configured them. They are registered with SemanticKernelService.RegisterPlugin; the kernel of a thread is created when it is first used.
-      - FindByPrompt (Web and Playwright) asks the model for up to three ranked locator candidates (CSS first, XPath last, CSS inside open shadow roots through a shadow path). Every candidate is checked on the live page before it is used or cached: it matches exactly one element, that element is the one the model chose, and the locator is not built on generated ids or classes, positions or element state. The candidates that pass are cached in order; a later resolve checks the cached candidates on the page again before it asks the model.
-      - Self-healing keeps the element a locator found (not a full page snapshot). A broken locator is healed from its saved candidates first; when none works, the model gets the old element line and only the lines of the current page that look like it, and the answer is checked like any other candidate list. The healed candidates are saved for the next break.
-      - The locator cache is keyed by page without query string and fragment, and the same instruction can be cached for several pages.
-      - ACTION REQUIRED when a local cache database already exists: its tables have a new format. Drop the local cache database (or the tables LocatorCache, SelfHealingLocators and SmartTestExecutions, which also clears the saved test run history) once; the next run creates them again. Until then an error is logged and LLM locator caching and self-healing keep nothing in the database.
-      - The LLM code (prompt-based locators, page object indexing, failure analysis) no longer throws a FormatException when a logged value (a snapshot line, a locator, the model's answer, a file name, an exception message) contains braces: the values are passed to the logger as format arguments instead of being written into the format string.
-      - The same for the prompt-based locators of Desktop and Mobile (Android, iOS) and the self-healing warning of the Web, Desktop and Mobile components.
-      Packages
-      - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, RestSharp 114.1.0, System.Drawing.Common 10.0.3.
-      Key Vault
-      - KeyVault name-based secret lookup works when a vault is configured (it was always skipped).
-      Templates
-      - New settings added to the getting-started and test templates, plus a new "33. Multiple Apps" sample.
-      No breaking changes: existing configurations keep their current behavior (the local cache database needs the one-time reset described under LLM).
+      BELLATRIX 4.6.0.0
+      Fixes
+      - Mobile (Android and iOS): the GetText of Button, CheckBox, ImageButton, Label, RadioButton and ToggleButton, the Android Switch and the iOS ComboBox called itself, so every call ended the test run with a stack overflow (since the december 2020 release). They read the text the way the base component does (#112).
+      - Mobile: the Android/iOS driver is no longer quit twice, and a driver that was already quit is no longer left registered in the main and current service containers, where the next test initialization used it again ("TerminateApp" on a session that no longer exists) (issue #63, #111).
+      - Playwright: a WebElement locator that matches several elements no longer behaves as if it matched one: CreateAll*, GetAllOptions, Count, Nth, Last and AllInnerTexts returned at most the first element since the single-match fix (#91).
+      - Playwright: highlighting an element no longer leaves an inline background style on it; GetReadonlyAttribute and GetRequiredAttribute return true for a boolean attribute that is present; Component.GetAttribute returns what WebDriver returns (the live DOM property such as the value after typing, the default size, rows or cols, "true" or null for a boolean property, otherwise the attribute), and Anchor.Href is null when the anchor has no href. WrappedElement.GetAttribute still returns only the markup attribute (#91).
+      - Key Vault: the name-based secret lookup works when a vault is configured (it was always skipped because KeyVault.IsAvailable was always false) (#86).
+      - Logging: Logger calls no longer throw a FormatException when a logged value (component or page name, typed or asserted value, response content, header, cookie, exception message, a locator, a snapshot line, the model's answer, a file name) contains braces: the values are passed to the logger as format arguments instead of being written into the format string. API assertions (#88); Web, Desktop and Mobile BDD logging (#93); the LLM code (#105, #106); and every other Logger.LogInformation/LogWarning/LogError call of the framework that wrote data into the format string (306 calls in 53 files, mostly Playwright and Layout) (#110).
+      - Process cleanup: the Web driver cleanup only kills the chromedriver, msedgedriver, geckodriver and other drivers started by the running test process (its process tree), and the Playwright browser cleanup only kills browsers started by it; nothing is killed before the first driver or browser of the run was started. They used to kill every such process that started after the first one of the run on Windows, including those of the user, other tools and parallel runs (#92, #91). The test API of the API tests and the Desktop Appium server are stopped with their child processes (new ProcessProvider.StopProcessTree) instead of keeping running after the run (#113, #116).
+      - Desktop: the Desktop test template stops the Appium server in its cleanup (it started it a second time), and its commented MSTest code uses StartAppiumServer and StopAppiumServer. App.StartAppiumServer does not start a second server when the port of executionSettings.url is already in use: it reuses a running Appium server (it answers on /status), and otherwise fails with a message that names the port (#118).
+      - Build: Bellatrix.KeyVault and Bellatrix.AppInsights are mapped to the Debug configuration in the solution like every other project, which removes the locked Bellatrix.KeyVault.deps.json build errors in CI (#109).
+      LLM layer
+      - Locator generation and self-healing use the "lines v1" snapshot of the page (Web and Playwright) (#70).
+      - FindByPrompt (Web and Playwright) asks the model for up to three ranked locator candidates (CSS first, XPath last, CSS inside open shadow roots through a shadow path). Every candidate is checked on the live page before it is used or cached: it matches exactly one element, that element is the one the model chose, and the locator is not built on generated ids or classes, positions or element state. The candidates that pass are cached in order; a later resolve checks the cached candidates on the page again before it asks the model (#104).
+      - Self-healing keeps the element a locator found (not a full page snapshot). A broken locator is healed from its saved candidates first; when none works, the model gets the old element line and only the lines of the current page that look like it, and the answer is checked like any other candidate list. The healed candidates are saved for the next break (#104).
+      - The locator cache is keyed by page without query string and fragment, and the same instruction can be cached for several pages (#104).
+      - The local locator cache, the self-healing and the failure analysis services are safe for parallel tests: every operation uses its own database context instead of one shared static context (#102).
+      - The Semantic Kernel plugins of the Web, Playwright, Desktop and Mobile plugin configurations are imported into the kernel of every thread that uses the LLM features, not only the thread that configured them. They are registered with SemanticKernelService.RegisterPlugin; the kernel of a thread is created when it is first used (#102).
+      New
+      - Desktop: multiple applications in one test. [App("name")] resolves the app from the new desktopSettings.applicationsSettings section (existing [App(appPath)] usage works as before); App.SwitchApp(name) starts another application, or switches to it if already open, and can switch back (applications opened this way are closed after each test); App.CloseOrKill(name, closeThroughUi) closes an application through its UI and kills the process if it does not exit (requires Appium started with --allow-insecure &lt;driver&gt;:power_shell).
+      - Desktop: choose the Appium Windows driver in config with executionSettings.automationName ("NovaWindows" by default, or "Windows"); optional executionSettings.maximizeOnStart maximizes the application window after start (off by default).
+      - API: optional apiSettings.ignoreCertificateErrors to accept self-signed certificates, e.g. in local environments (off by default).
+      - Core: ConfigurationService.GetSection&lt;T&gt;(sectionName) reads a configuration section by name. BELLATRIX can be used as a git submodule: its own Directory.Build.props/.targets and Directory.Packages.props stop the parent repository's build settings from applying.
+      - Templates: new settings in the getting-started and test templates, a new "33. Multiple Apps" sample, and the API templates start the test API on the port of apiSettings.baseUrl (15715; the old 60715 can be inside a Windows excluded port range) (#114).
+      Breaking changes
+      - ShadowRoot (Web and Playwright) is rebuilt on the public Selenium API (#71). Inside a ShadowRoot, XPath, tag name and every strategy that converts to XPath (InnerTextContains, LinkTextContains, IdEndingWith, ...) throw NotSupportedException: use CSS. There is one ShadowRoot component per nesting level: nested shadow roots are no longer flattened automatically, add a ShadowRoot hop per level. Removed public API: FindShadowXpathStrategy and ShadowDomService. ShadowRoot.InnerHtml returns the innerHTML of that root only (no nested shadow content). Component.CreateAll has an optional shouldCacheFoundElements (default false) and the CreateAllBy* methods raise the Creating/Created events.
+      - Process cleanup (#91, #92): leftover drivers and browsers of an earlier crashed run are no longer swept.
+      - ACTION REQUIRED when a local LLM cache database already exists: its tables have a new format (#104). Drop the local cache database (or the tables LocatorCache, SelfHealingLocators and SmartTestExecutions, which also clears the saved test run history) once; the next run creates them again. Until then an error is logged and LLM locator caching and self-healing keep nothing in the database.
+      - Playwright: the options parameter of BrowserContext.ExposeBinding and BrowserPage.ExposeBinding was removed because Playwright 1.66 removed its Handle option (#96).
+      - Selenium: the DevTools domains of the Web DevToolsService (DevToolsSessionDomains) are now OpenQA.Selenium.DevTools.V147 (was V143) (#95).
+      Upgrades
+      - Selenium.WebDriver 4.43.0 (was 4.39.0) (#95). Selenium.WebDriver 4.44 and later renamed the assembly and need Appium.WebDriver 9, so 4.43.0 is the latest version that works with Appium.WebDriver 8.1.0 used by Desktop and Mobile.
+      - Microsoft.Playwright 1.66.0 (was 1.57.0) (#96); RestSharp 114.1.0 (#97); MSTest 4.5.3 and Microsoft.NET.Test.Sdk 18.13.0 (#98); Microsoft.SemanticKernel 1.83.0 (#99); Polly and the Azure and AWS SDK packages within their major versions (#100).
+      - Appium.WebDriver 8.1.0, Microsoft.Extensions.Configuration 10.0.3, System.Drawing.Common 10.0.3. The test API of the API tests runs on net10.0 (#108).
+      - The third-party dependencies and licences file (BELLATRIX Dependencies License.md) is refreshed against the current package set.
+      CI and tests
+      - The Playwright tests run in the Windows workflow (947 tests, all passing) next to the Web tests (#91); the API tests pass 37/37 (the test API runs on net10.0 on a port outside the Windows excluded ranges) (#108).
+      - New Android job in GitHub Actions: an API 34 emulator, Appium 3 with the uiautomator2 driver and the ApiDemos app run 22 CI-tagged Android tests (Button, CheckBox, Label, RadioButton, SeekBar and ToggleButton controls, app restarted for every test and reused); two Label tests are quarantined (issue #115) (#111, #112).
+      - The in-repo test projects are built for win-x64 only and without localized resource folders: the Web and Playwright test output is about 60% smaller (#107).
     </PackageReleaseNotes>
     <PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
     <PackageProjectUrl>https://bellatrix.solutions</PackageProjectUrl>

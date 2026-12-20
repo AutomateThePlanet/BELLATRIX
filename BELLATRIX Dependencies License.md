@@ -1,6 +1,6 @@
 # BELLATRIX dependencies and their licenses
 
-Every NuGet package referenced by a `PackageReference` in this repository's `.csproj`, `.props` and `.targets` files (framework projects, tests, templates and `Bellatrix.LLM`), as of master `0aaba90f`.
+Every NuGet package referenced by a `PackageReference` in this repository's `.csproj`, `.props` and `.targets` files (framework projects, tests, templates and `Bellatrix.LLM`), as of master `f22c6f7f`.
 The licence fields come from each package's nuspec on nuget.org (`license` element: SPDX expression or file; otherwise `licenseUrl`). "not declared" means the package declares no licence; check the linked repository before relying on it.
 Several versions of the same package are listed when different projects pin different versions.
 Package versions here are the ones in the project files, not the versions of their transitive dependencies. Re-generate the file when versions change.
@@ -37,6 +37,7 @@ Based on the table started in PR #56 by Nikolay Avramov and Teodor Nikolov.
 | Microsoft.Azure.CognitiveServices.Vision.ComputerVision | 7.0.1                  | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Microsoft.CodeAnalysis.FxCopAnalyzers                   | 3.0.0                  | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | Microsoft.EntityFrameworkCore                           | 10.0.1                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
+| Microsoft.EntityFrameworkCore.Sqlite                    | 10.0.1                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | Microsoft.Extensions.Configuration                      | 10.0.3 / 3.1.3 / 5.0.0 | MIT / Apache-2.0    | https://licenses.nuget.org/MIT ; https://licenses.nuget.org/Apache-2.0                                                    |
 | Microsoft.Extensions.Configuration.Binder               | 10.0.3 / 3.1.3         | MIT / Apache-2.0    | https://licenses.nuget.org/MIT ; https://licenses.nuget.org/Apache-2.0                                                    |
 | Microsoft.Extensions.Configuration.EnvironmentVariables | 10.0.3                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
@@ -72,6 +73,7 @@ Based on the table started in PR #56 by Nikolay Avramov and Teodor Nikolov.
 | Serilog.Sinks.Console                                   | 6.1.1                  | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | Serilog.Sinks.Debug                                     | 3.0.0                  | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | Serilog.Sinks.File                                      | 7.0.0                  | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
+| SQLitePCLRaw.bundle_e_sqlite3                           | 2.1.14                 | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | StyleCop.Analyzers                                      | 1.1.118                | Apache-2.0          | https://licenses.nuget.org/Apache-2.0                                                                                     |
 | System.Composition                                      | 10.0.1                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
 | System.Drawing.Common                                   | 10.0.3                 | MIT                 | https://licenses.nuget.org/MIT                                                                                            |
