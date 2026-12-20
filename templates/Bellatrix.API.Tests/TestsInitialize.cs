@@ -36,7 +36,8 @@ public class TestsInitialize
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
-            ProcessProvider.CloseProcess(_testApiProcess);
+            // CloseProcess only releases the handle: the test API (a child of "dotnet run") would keep running after the tests.
+            ProcessProvider.StopProcessTree(_testApiProcess);
         }
     }
 
@@ -67,7 +68,7 @@ public class TestsInitialize
     ////    {
     ////        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
     ////        {
-    ////            ProcessProvider.CloseProcess(_testApiProcess);
+    ////            ProcessProvider.StopProcessTree(_testApiProcess);
     ////        }
     ////    }
     ////}
