@@ -30,16 +30,8 @@ public class LabelControlValidateExtensionsTests : MSTest.AndroidTest
     [TestCategory(Categories.CI)]
     public void ReturnsCorrectText_When_GetText()
     {
-        try
-        {
-            var label = App.Components.CreateByText<Label>("textColorPrimary");
+        var label = App.Components.CreateByText<Label>("textColorPrimary");
 
-            Assert.AreEqual("textColorPrimary", label.GetText());
-        }
-        catch
-        {
-            Controls1DiagnosticsTests.DumpFailure("label-validate-extensions", () => App.AppService.PageSource, () => App.AppService.CurrentActivity);
-            throw;
-        }
+        Assert.AreEqual("textColorPrimary", label.GetText());
     }
 }

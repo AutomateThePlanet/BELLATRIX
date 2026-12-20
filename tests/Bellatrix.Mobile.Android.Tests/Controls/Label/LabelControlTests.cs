@@ -29,16 +29,8 @@ public class LabelControlTests : MSTest.AndroidTest
     [TestCategory(Categories.CI)]
     public void ValidateTextIs_DoesNotThrowException_When_TextIsSet()
     {
-        try
-        {
-            var label = App.Components.CreateByText<Label>("textColorPrimary");
+        var label = App.Components.CreateByText<Label>("textColorPrimary");
 
-            label.ValidateTextIs("textColorPrimary");
-        }
-        catch
-        {
-            Controls1DiagnosticsTests.DumpFailure("label-control", () => App.AppService.PageSource, () => App.AppService.CurrentActivity);
-            throw;
-        }
+        label.ValidateTextIs("textColorPrimary");
     }
 }
