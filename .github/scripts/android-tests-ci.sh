@@ -79,7 +79,7 @@ ANDROID_DIAGNOSTICS_DIR="$PWD/$out" dotnet test tests/Bellatrix.Mobile.Android.T
   --logger "trx;LogFileName=android-diagnostics.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results
 echo "Diagnostics exit code: $? (not a failure)"
 
-dotnet test tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug --no-build \
+ANDROID_DIAGNOSTICS_DIR="$PWD/$out" dotnet test tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug --no-build \
   --filter "${ANDROID_CI_TEST_FILTER:?}" \
   --logger "trx;LogFileName=android.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results
 test_exit=$?

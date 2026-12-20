@@ -99,6 +99,17 @@ public class Controls1DiagnosticsTests : MSTest.AndroidTest
         }
     }
 
+    /// <summary>Writes what the app shows when a Label test cannot find its label (called from the two quarantined-then-retried tests).</summary>
+    public static void DumpFailure(string name, Func<string> pageSource, Func<string> activity)
+    {
+        string source;
+        string current;
+        try { source = pageSource(); } catch (Exception ex) { source = $"<!-- page source failed: {ex.Message.Split('\n')[0]} -->"; }
+        try { current = activity(); } catch (Exception ex) { current = $"activity failed: {ex.Message.Split('\n')[0]}"; }
+        Write($"failure-{name}.xml", source);
+        Write($"failure-{name}-activity.txt", current);
+    }
+
     private static void Write(string fileName, string content)
     {
         var dir = Environment.GetEnvironmentVariable("ANDROID_DIAGNOSTICS_DIR");
