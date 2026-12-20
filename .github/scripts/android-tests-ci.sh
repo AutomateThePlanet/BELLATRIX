@@ -71,7 +71,14 @@ if [ "$ready" -ne 1 ]; then
 fi
 cat "$out/appium-status.json"; echo
 
+# Diagnostics of issue #115 (the page source of the screen the Label tests start on, and which lookups find "textColorPrimary"):
+# written to $out (controls1-start.xml, lookup-*.txt, lookup-*-after.xml), uploaded with the results. Best effort: they never fail the job.
 set +e
+ANDROID_DIAGNOSTICS_DIR="$PWD/$out" dotnet test tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug --no-build \
+  --filter "TestCategory=Diagnostic" \
+  --logger "trx;LogFileName=android-diagnostics.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results
+echo "Diagnostics exit code: $? (not a failure)"
+
 dotnet test tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug --no-build \
   --filter "${ANDROID_CI_TEST_FILTER:?}" \
   --logger "trx;LogFileName=android.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results
