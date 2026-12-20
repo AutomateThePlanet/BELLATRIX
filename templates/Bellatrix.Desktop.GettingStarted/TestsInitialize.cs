@@ -9,7 +9,7 @@ public class TestsInitialize
     [OneTimeSetUp]
     public static void AssemblyInitialize()
     {
-        ////App.StartWinAppDriver();
+        ////App.StartAppiumServer();
     }
 
     [OneTimeTearDown]
@@ -17,6 +17,6 @@ public class TestsInitialize
     {
         var app = ServicesCollection.Current.Resolve<App>();
         app?.Dispose();
-        ////App.StopWinAppDriver();
+        ////App.StopAppiumServer();
     }
 }
