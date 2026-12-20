@@ -62,6 +62,15 @@ public class App : IDisposable
 
         var uri = new Uri(ConfigurationService.GetSection<DesktopSettings>().ExecutionSettings.Url);
 
+        switch (AppiumServerCheck.Check(uri))
+        {
+            case AppiumServerState.AppiumServer:
+                Logger.LogInformation("An Appium server already answers on port {0}; it is used and not started again.", uri.Port);
+                return;
+            case AppiumServerState.PortInUse:
+                throw new InvalidOperationException($"Port {uri.Port} (executionSettings.url {uri}) is already in use by something that does not answer as an Appium server on /status. Stop it or change the port in the Desktop settings.");
+        }
+
         var appiumPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "npm");
         if (!Directory.Exists(appiumPath))
         {

@@ -17,7 +17,7 @@ public class TestsInitialize
     {
         var app = ServicesCollection.Current.Resolve<App>();
         app?.Dispose();
-        App.StartAppiumServer();
+        App.StopAppiumServer();
     }
 }
 
@@ -28,7 +28,7 @@ public class TestsInitialize
 ////    [AssemblyInitialize]
 ////    public static void AssemblyInitialize(TestContext testContext)
 ////    {
-////        App.StartWinAppDriver();
+////        App.StartAppiumServer();
 ////    }
 
 ////    [AssemblyCleanup]
@@ -36,6 +36,6 @@ public class TestsInitialize
 ////    {
 ////        var app = ServicesCollection.Current.Resolve<App>();
 ////        app?.Dispose();
-////        App.StopWinAppDriver();
+////        App.StopAppiumServer();
 ////    }
 ////}
