@@ -1,6 +1,6 @@
 # BELLATRIX dependencies and their licenses
 
-Every NuGet package referenced by a `PackageReference` in this repository's `.csproj`, `.props` and `.targets` files (framework projects, tests, templates and `Bellatrix.LLM`), as of master `f22c6f7f`.
+Every NuGet package referenced by a `PackageReference` in this repository's `.csproj`, `.props` and `.targets` files (framework projects, tests, templates and `Bellatrix.LLM`), as of master `2a4bddec`.
 The licence fields come from each package's nuspec on nuget.org (`license` element: SPDX expression or file; otherwise `licenseUrl`). "not declared" means the package declares no licence; check the linked repository before relying on it.
 Several versions of the same package are listed when different projects pin different versions.
 Package versions here are the ones in the project files, not the versions of their transitive dependencies. Re-generate the file when versions change.
