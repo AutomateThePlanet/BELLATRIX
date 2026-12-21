@@ -20,6 +20,7 @@ namespace Bellatrix.Desktop.Tests;
 // Pure configuration tests: no app or Appium server needed.
 [TestClass]
 [TestCategory(Categories.CI)]
+[TestCategory(Categories.Unit)]
 public class SettingsTests
 {
     [TestMethod]

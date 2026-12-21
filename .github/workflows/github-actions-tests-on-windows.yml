@@ -11,7 +11,7 @@ name: Tests on Windows
 # other's drivers.
 #
 # Not run here (the tests stay in the repository and run locally):
-# - tests/Bellatrix.Desktop.Tests, templates/Bellatrix.Desktop.*: need WinAppDriver/Appium and Windows test apps.
+# - tests/Bellatrix.Desktop.Tests except its Unit tests (below), templates/Bellatrix.Desktop.*: need Appium and Windows test apps.
 # - tests/Bellatrix.Mobile.Android.Tests, tests/Bellatrix.Mobile.IOS.Tests, templates/Bellatrix.Mobile.Tests,
 #   templates/Bellatrix.Android.GettingStarted, templates/Bellatrix.IOS.GettingStarted: need an Appium server and an
 #   Android emulator or iOS simulator.
@@ -26,6 +26,9 @@ name: Tests on Windows
 # src/Bellatrix.Playwright.Tests, Playwright with the Chrome and Edge installed on the runner (no browser download), local test pages;
 # tests/Bellatrix.API.Tests, against the MediaStore test API (Bellatrix.API.DemoApps, built and run on net10.0) that the test assembly
 # starts on the port of apiSettings.baseUrl (http://127.0.0.1:15715; 60714/60715 can be inside a Windows excluded port range).
+# tests/Bellatrix.Desktop.Tests, only the tests marked [TestCategory("Unit")] (settings, Appium server check against fake local servers, BDD logging
+# with mocks): no desktop session, no app, no WinAppDriver, no Appium. The filter also excludes the UI categories (Desktop, WPF, WinForms,
+# Universal) that every test deriving from DesktopTest carries, so a test that can start the app is never selected.
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -56,6 +59,9 @@ jobs:
       - name: API tests (local MediaStore test API)
         if: success() || failure()
         run: dotnet test tests/Bellatrix.API.Tests/Bellatrix.API.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=CI&TestCategory!=Quarantine"
+      - name: Desktop unit tests (no desktop session, no app, no Appium)
+        if: success() || failure()
+        run: dotnet test tests/Bellatrix.Desktop.Tests/Bellatrix.Desktop.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "TestCategory=Unit&TestCategory!=Desktop&TestCategory!=WPF&TestCategory!=WinForms&TestCategory!=Universal"
       - name: Upload test results
         if: success() || failure()
         uses: actions/upload-artifact@v4

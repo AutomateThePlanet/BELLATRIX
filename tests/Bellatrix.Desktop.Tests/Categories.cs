@@ -18,6 +18,10 @@ public static class Categories
     public const string CI = "CI";
     public const string Layout = "Layout";
     public const string Desktop = "Desktop";
+
+    // Tests that need no desktop session, no app, no WinAppDriver and no Appium. Only these run in the Windows CI workflow
+    // (filter: Unit and none of Desktop, WPF, WinForms, Universal). Never put Unit on a test that derives from DesktopTest.
+    public const string Unit = "Unit";
     
     public const string WPF = "WPF";
     public const string WinForms = "WinForms";

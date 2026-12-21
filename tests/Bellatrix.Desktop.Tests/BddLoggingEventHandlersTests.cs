@@ -24,6 +24,7 @@ namespace Bellatrix.Desktop.Tests;
 
 // No application: the component is a mock and the handlers are called directly.
 [TestClass]
+[TestCategory(Categories.Unit)]
 public class BddLoggingEventHandlersTests
 {
     [TestMethod]
