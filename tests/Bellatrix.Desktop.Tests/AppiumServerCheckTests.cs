@@ -22,6 +22,7 @@ namespace Bellatrix.Desktop.Tests;
 
 // No Appium and no application: the "servers" are plain TCP listeners on a free loopback port that answer a canned HTTP response.
 [TestClass]
+[TestCategory(Categories.Unit)]
 public class AppiumServerCheckTests
 {
     private const string AppiumStatus = "{\"value\":{\"ready\":true,\"message\":\"The server is ready to accept new connections\",\"build\":{\"version\":\"3.9.1\"}}}";

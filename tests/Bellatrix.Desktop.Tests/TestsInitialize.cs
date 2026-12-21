@@ -27,8 +27,8 @@ public class TestsInitialize
     [AssemblyCleanup]
     public static void AssemblyCleanUp()
     {
-        var app = ServicesCollection.Current.Resolve<App>();
-        app.Dispose();
+        // The same as App.Dispose(), without resolving an App: a run of only the non-UI tests (Categories.Unit) never creates one.
+        Services.DisposeDriverService.DisposeAll();
         App.StopAppiumServer();
     }
 }
