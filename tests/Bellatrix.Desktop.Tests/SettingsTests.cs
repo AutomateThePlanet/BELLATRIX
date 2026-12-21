@@ -11,6 +11,8 @@
 // </copyright>
 // <author>Anton Angelov</author>
 // <site>https://bellatrix.solutions/</site>
+using System.Collections.Generic;
+using Microsoft.Extensions.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Bellatrix.Desktop.Tests;
@@ -34,6 +36,23 @@ public class SettingsTests
         Assert.AreEqual("NovaWindows", ConfigurationService.GetSection<DesktopSettings>().ExecutionSettings.AutomationName);
     }
 
+    // The server App.StartAppiumServer starts has the NovaWindows driver installed, so that is the default when a user config sets nothing.
+    [TestMethod]
+    public void AutomationName_DefaultsToNovaWindows_When_NotSetInConfig()
+    {
+        Assert.AreEqual("NovaWindows", new ExecutionSettings().AutomationName);
+        Assert.AreEqual("NovaWindows", BindExecutionSettings(new Dictionary<string, string> { ["url"] = "http://127.0.0.1:4723" }).AutomationName);
+    }
+
+    // A user config that names WinAppDriver explicitly keeps it: the default only applies when the key is absent.
+    [TestMethod]
+    public void AutomationName_KeepsWinAppDriver_When_SetExplicitlyInConfig()
+    {
+        var settings = BindExecutionSettings(new Dictionary<string, string> { ["url"] = "http://127.0.0.1:4723", ["automationName"] = "WinAppDriver" });
+
+        Assert.AreEqual("WinAppDriver", settings.AutomationName);
+    }
+
     [TestMethod]
     public void AppName_ResolvesToConfiguredAppPath_IgnoringCase()
     {
@@ -55,4 +74,7 @@ public class SettingsTests
         Assert.IsNull(appConfiguration.AppName);
         Assert.EndsWith(@"Demos\WinForms\WindowsFormsSampleApp.exe", appConfiguration.AppPath);
     }
+
+    private static ExecutionSettings BindExecutionSettings(Dictionary<string, string> values)
+        => new ConfigurationBuilder().AddInMemoryCollection(values).Build().Get<ExecutionSettings>();
 }
