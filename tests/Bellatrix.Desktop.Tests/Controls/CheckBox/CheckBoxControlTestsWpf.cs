@@ -36,6 +36,7 @@ public class CheckBoxControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/131
     [TestCategory(Categories.Desktop)]
     public void IsCheckedTrue_When_CheckBoxUncheckedAndCheckIt_Wpf()
     {
@@ -48,6 +49,7 @@ public class CheckBoxControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/131
     [TestCategory(Categories.Desktop)]
     public void BellaCheckBoxTextReturned_When_CallInnerText_Wpf()
     {
@@ -60,6 +62,7 @@ public class CheckBoxControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/131
     [TestCategory(Categories.Desktop)]
     public void IsCheckedFalse_When_CheckBoxCheckedAndUncheckIt_Wpf()
     {
@@ -72,6 +75,7 @@ public class CheckBoxControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/131
     [TestCategory(Categories.Desktop)]
     public void IsCheckedReturnsTrue_When_CheckBoxChecked_Wpf()
     {

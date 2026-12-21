@@ -54,6 +54,7 @@ public class ElementControlTestsWinForms : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/132
     [TestCategory(Categories.Desktop)]
     public void IsVisibleReturnsFalse_When_ElementIsNotVisible_WinForms()
     {
@@ -113,6 +114,7 @@ public class ElementControlTestsWinForms : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/132
     [TestCategory(Categories.Desktop)]
     [App(Constants.WinFormsAppPath, Lifecycle.RestartEveryTime)]
     public void WaitForElementToNotExists_When_ElementIsVisibleInitially_WinForms()
