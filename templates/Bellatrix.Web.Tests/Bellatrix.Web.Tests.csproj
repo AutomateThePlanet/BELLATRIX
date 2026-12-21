@@ -29,9 +29,6 @@
     <None Update="allureConfig.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="msedgedriver.exe">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <None Update="StyleCopeRules.ruleset">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
