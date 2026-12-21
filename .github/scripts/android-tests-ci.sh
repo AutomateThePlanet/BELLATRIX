@@ -38,12 +38,24 @@ dismiss_anr_dialogs
 # of Android" dialog (DeprecatedTargetSdkVersionDialog) over it at every launch, and the tests then find no element. Dismiss it
 # (focus the OK button with the d-pad, press it) for as long as the script runs. Only adb input is used, so the uiautomator2
 # session is not disturbed.
+#
+# The key presses can leave the focus on the first EditText of the page behind the dialog, and the soft keyboard comes up. It then
+# covers the lower part of the screen (the labels of ApiDemos' Controls1 are below it), so a lookup that has to scroll cannot find
+# them (issue #115). So after a dismissal the loop closes a keyboard that came up (BACK only hides it while it is shown).
 dismiss_deprecated_sdk_dialog_loop() {
   while true; do
     if adb shell dumpsys window 2>/dev/null | grep -q 'mCurrentFocus=.*DeprecatedTargetSdkVersionDialog'; then
       echo "$(date +%T) dismissing the deprecated target SDK dialog" >> "$out/dialog.log"
       adb shell input keyevent KEYCODE_DPAD_DOWN
       adb shell input keyevent KEYCODE_ENTER
+      for _ in 1 2 3; do
+        sleep 1
+        if adb shell dumpsys input_method 2>/dev/null | grep -q 'mInputShown=true'; then
+          echo "$(date +%T) the soft keyboard came up after the dismissal, hiding it" >> "$out/dialog.log"
+          adb shell input keyevent KEYCODE_BACK
+          break
+        fi
+      done
     fi
     sleep 1
   done
@@ -71,7 +83,14 @@ if [ "$ready" -ne 1 ]; then
 fi
 cat "$out/appium-status.json"; echo
 
+# The page source of the screen the Label tests start on (issue #115), written to $out/controls1-page-source.xml and uploaded with
+# the results. Best effort: it never fails the job.
 set +e
+ANDROID_DIAGNOSTICS_DIR="$PWD/$out" dotnet test tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug --no-build \
+  --filter "TestCategory=Diagnostic" \
+  --logger "trx;LogFileName=android-diagnostics.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results
+echo "Diagnostics exit code: $? (not a failure)"
+
 dotnet test tests/Bellatrix.Mobile.Android.Tests/Bellatrix.Mobile.Android.Tests.csproj --configuration Debug --no-build \
   --filter "${ANDROID_CI_TEST_FILTER:?}" \
   --logger "trx;LogFileName=android.trx" --logger "console;verbosity=normal" --results-directory artifacts/test-results

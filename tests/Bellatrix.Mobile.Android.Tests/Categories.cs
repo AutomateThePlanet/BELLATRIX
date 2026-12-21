@@ -19,4 +19,5 @@ public class Categories
     public const string Layout = "Layout";
     public const string KnownIssue = "KnownIssue";
     public const string Quarantine = "Quarantine";
+    public const string Diagnostic = "Diagnostic";
 }

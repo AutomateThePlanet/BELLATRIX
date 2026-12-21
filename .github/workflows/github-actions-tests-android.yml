@@ -41,7 +41,7 @@ jobs:
       # reuse the app (ButtonControlTests, CheckboxControlTests, LabelControlTests, LabelControlValidateExtensionsTests) and of the
       # classes that restart it for every test (RadioButtonControlTests, ToggleButtonControlTests,
       # ToggleButtonControlValidateExtensionsTests, SeekBarControlTests). Tests marked [TestCategory("Quarantine")] are excluded; each
-      # one has an issue (the two Label tests that do not find their label: #115).
+      # one has an issue.
       ANDROID_CI_TEST_FILTER: "TestCategory=CI&TestCategory!=Quarantine&(FullyQualifiedName~.ButtonControlTests|FullyQualifiedName~.CheckboxControlTests|FullyQualifiedName~.LabelControl|FullyQualifiedName~.RadioButtonControlTests|FullyQualifiedName~.ToggleButtonControl|FullyQualifiedName~.SeekBarControlTests)"
     steps:
       - uses: actions/checkout@v4
