@@ -16,8 +16,8 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Bellatrix;
-using Microsoft.WindowsAzure.Storage;
-using Microsoft.WindowsAzure.Storage.Blob;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 
 namespace Bellatrix.Core.Infrastructure;
 
@@ -37,14 +37,12 @@ public class BlobStorageService
 
     public void DownloadFile(string fileName, string downloadFilePath, string blobContainerName)
     {
-        var storageAccount = CloudStorageAccount.Parse(_connectionString);
-        var blobClient = storageAccount.CreateCloudBlobClient();
-        var container = blobClient.GetContainerReference(blobContainerName);
-        var pageBlob = container.GetBlobReference(fileName);
+        var blobClient = GetBlobClient(fileName, blobContainerName);
 
         try
         {
-            pageBlob.DownloadToFileAsync(downloadFilePath, FileMode.CreateNew).Wait();
+            using var fileStream = new FileStream(downloadFilePath, FileMode.CreateNew);
+            blobClient.DownloadTo(fileStream);
         }
         catch (Exception ex)
         {
@@ -54,33 +52,27 @@ public class BlobStorageService
 
     public string GetFileUrl(string fileName, string blobContainerName)
     {
-        var storageAccount = CloudStorageAccount.Parse(_connectionString);
-        var blobClient = storageAccount.CreateCloudBlobClient();
-        var container = blobClient.GetContainerReference(blobContainerName);
-        var pageBlob = container.GetBlobReference(fileName);
-
-        return pageBlob.Uri.AbsoluteUri;
+        return GetBlobClient(fileName, blobContainerName).Uri.AbsoluteUri;
     }
 
     public bool CheckIfFileExists(string fileName, string blobContainerName)
     {
-        var storageAccount = CloudStorageAccount.Parse(_connectionString);
-        var blobClient = storageAccount.CreateCloudBlobClient();
-        var container = blobClient.GetContainerReference(blobContainerName);
-        var pageBlob = container.GetBlobReference(fileName);
-
-        return pageBlob.ExistsAsync().Result;
+        return GetBlobClient(fileName, blobContainerName).Exists().Value;
     }
 
     public string UploadFile(string fileName, string filePath, string blobContainerName, string contentType)
     {
-        var storageAccount = CloudStorageAccount.Parse(_connectionString);
-        var blobClient = storageAccount.CreateCloudBlobClient();
-        var container = blobClient.GetContainerReference(blobContainerName);
-        var pageBlob = container.GetBlockBlobReference(fileName);
-        pageBlob.Properties.ContentType = contentType;
-        pageBlob.UploadFromFileAsync(filePath).Wait();
+        var blobClient = GetBlobClient(fileName, blobContainerName);
+        blobClient.Upload(filePath, new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = contentType } });
 
-        return pageBlob.Uri.AbsoluteUri;
+        return blobClient.Uri.AbsoluteUri;
+    }
+
+    private BlobClient GetBlobClient(string fileName, string blobContainerName)
+    {
+        var serviceClient = new BlobServiceClient(_connectionString);
+        var container = serviceClient.GetBlobContainerClient(blobContainerName);
+
+        return container.GetBlobClient(fileName);
     }
 }

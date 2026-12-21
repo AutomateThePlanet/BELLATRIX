@@ -5,15 +5,12 @@
 	  <PackageReference Include="AWSSDK.Rekognition" Version="4.1.100" />
 	  <PackageReference Include="AWSSDK.S3" Version="4.1.100.1" />
 	  <PackageReference Include="AWSSDK.SecretsManager" Version="4.1.100" />
-	  <PackageReference Include="Microsoft.ApplicationInsights" Version="2.23.0" />
 	  <PackageReference Include="NUnit" Version="4.4.0" />
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Bellatrix.Core\Bellatrix.Core.csproj" />
 	</ItemGroup>
 	<ItemGroup>
-    <PackageReference Include="mailslurp" Version="17.0.0" />
-    <PackageReference Include="RestSharp" Version="114.1.0" />
 	  <PackageReference Update="Microsoft.CodeAnalysis.NetAnalyzers" Version="6.0.0">
 	    <PrivateAssets>all</PrivateAssets>
 	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
