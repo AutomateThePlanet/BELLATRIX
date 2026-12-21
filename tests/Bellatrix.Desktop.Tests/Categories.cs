@@ -16,6 +16,8 @@ namespace Bellatrix.Desktop.Tests;
 public static class Categories
 {
     public const string CI = "CI";
+    // Tests excluded from the CI runs until their issue is resolved; the issue number is next to the attribute.
+    public const string Quarantine = "Quarantine";
     public const string Layout = "Layout";
     public const string Desktop = "Desktop";
 

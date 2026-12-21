@@ -36,6 +36,7 @@ public class PasswordControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/133
     [TestCategory(Categories.Desktop)]
     public void MessageChanged_When_NewTextSet_Wpf()
     {

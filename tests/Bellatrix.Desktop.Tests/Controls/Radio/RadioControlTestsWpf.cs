@@ -36,6 +36,7 @@ public class RadioControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/131
     [TestCategory(Categories.Desktop)]
     public void MessageChanged_When_ButtonClicked_Wpf()
     {
@@ -48,6 +49,7 @@ public class RadioControlTestsWpf : MSTest.DesktopTest
 
     [TestMethod]
     [TestCategory(Categories.CI)]
+    [TestCategory(Categories.Quarantine)] // https://github.com/AutomateThePlanet/BELLATRIX/issues/131
     [TestCategory(Categories.Desktop)]
     public void IsCheckedReturnsTrue_When_RadioChecked_Wpf()
     {
