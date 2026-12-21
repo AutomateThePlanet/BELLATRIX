@@ -1,0 +1,110 @@
+name: Tests on Windows desktop
+
+# UI tests of tests/Bellatrix.Desktop.Tests on a GitHub-hosted Windows runner: Appium 3 with the NovaWindows driver (the driver
+# BELLATRIX Desktop uses by default) and the WPF and WinForms sample apps of the Bellatrix.Desktop.DemoApps package, which the
+# build copies next to the tests. NovaWindows starts the app of every test itself (the "app" capability), so there is no app to
+# start by hand. Only the CI-tagged tests run. Universal (UWP) tests are left out: the runner image has no Calculator or other
+# Store apps. Tests marked [TestCategory("Quarantine")] are excluded; each one has an issue that lists the error.
+#
+# It does not run on every push: only by hand (workflow_dispatch), nightly (GitHub starts scheduled runs from the default
+# branch only), and on pull requests that change the Desktop code, the Desktop tests or this workflow. Do not make it a
+# required check. The Windows workflow (github-actions-tests-on-windows.yml) runs only the Desktop unit tests.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '53 3 * * *'
+  pull_request:
+    paths:
+      - '.github/workflows/github-actions-tests-desktop.yml'
+      - 'src/Bellatrix.Desktop/**'
+      - 'tests/Bellatrix.Desktop.Tests/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # Pinned: appium-novawindows-driver needs Appium 3 (peer dependency ^3.0.0-rc.2); Appium 4 is not supported yet.
+      APPIUM_VERSION: 3.9.1
+      NOVAWINDOWS_VERSION: 1.5.0
+      DESKTOP_CI_TEST_FILTER: "TestCategory=CI&TestCategory!=Quarantine&TestCategory!=Universal"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build the Desktop tests
+        run: dotnet build tests/Bellatrix.Desktop.Tests/Bellatrix.Desktop.Tests.csproj --configuration Debug
+
+      - name: Install Appium and the NovaWindows driver
+        shell: pwsh
+        run: |
+          npm install --global "appium@$env:APPIUM_VERSION"
+          appium driver install --source=npm "appium-novawindows-driver@$env:NOVAWINDOWS_VERSION"
+          appium --version
+          appium driver list --installed
+
+      # The server the tests expect: http://127.0.0.1:4723 (desktopSettings.executionSettings.url, shouldStartLocalService=false).
+      # power_shell is the insecure feature Bellatrix.Desktop turns on when it starts the server itself (App.StartAppiumServer).
+      - name: Start Appium
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          $appium = Join-Path (npm prefix -g) "appium.cmd"
+          if (-not (Test-Path $appium)) { throw "appium.cmd not found under the global npm prefix" }
+          $p = Start-Process -FilePath $appium -ArgumentList @("--address", "127.0.0.1", "--port", "4723", "--allow-insecure=novawindows:power_shell", "--log-no-colors", "--log", "artifacts/appium.log") -PassThru -WindowStyle Hidden
+          "APPIUM_PID=$($p.Id)" >> $env:GITHUB_ENV
+          $ready = $false
+          foreach ($i in 1..60) {
+            try { Invoke-RestMethod -Uri "http://127.0.0.1:4723/status" -TimeoutSec 3 | Out-Null; $ready = $true; break } catch { Start-Sleep -Seconds 2 }
+          }
+          if (-not $ready) { Get-Content artifacts/appium.log -Tail 50 -ErrorAction SilentlyContinue; throw "Appium did not answer /status within 120 s" }
+          Invoke-RestMethod -Uri "http://127.0.0.1:4723/status" | ConvertTo-Json -Depth 5
+
+      - name: Desktop UI tests (Appium + NovaWindows, WPF and WinForms sample apps)
+        shell: pwsh
+        run: dotnet test tests/Bellatrix.Desktop.Tests/Bellatrix.Desktop.Tests.csproj --no-build --verbosity normal --logger trx --results-directory TestResults --filter "$env:DESKTOP_CI_TEST_FILTER"
+
+      # A run where no UI test executed must not look like a pass.
+      - name: UI tests ran
+        if: always()
+        shell: pwsh
+        run: |
+          $trx = Get-ChildItem TestResults -Filter *.trx -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $trx) { throw "No .trx file: the Desktop UI tests did not run." }
+          [xml]$x = Get-Content $trx.FullName
+          $c = $x.TestRun.ResultSummary.Counters
+          Write-Host "total=$($c.total) executed=$($c.executed) passed=$($c.passed) failed=$($c.failed)"
+          if ([int]$c.executed -eq 0) { throw "No Desktop UI test was executed." }
+
+      - name: Stop Appium
+        if: always()
+        shell: pwsh
+        run: |
+          if ($env:APPIUM_PID) { Stop-Process -Id ([int]$env:APPIUM_PID) -Force -ErrorAction SilentlyContinue }
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-test-results
+          path: |
+            TestResults/*.trx
+            artifacts/appium.log
+            tests/Bellatrix.Desktop.Tests/bin/Debug/**/ApplicationData/Troubleshooting/**
