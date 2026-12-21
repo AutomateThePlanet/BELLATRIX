@@ -55,10 +55,6 @@
     "timeoutInSeconds": "5",
     "defaultSimilarity": "0.7"
   },
-  "machineAutomationSettings": {
-    "isEnabled": "true",
-    "packagesToBeInstalled": [ "googlechrome", "firefox --version=65.0.2", "opera" ]
-  },
   "azureDevOpsDynamicTestCasesSettings": {
     "isEnabled": "false",
     "url": "https://dev.azure.com/yourCompany",

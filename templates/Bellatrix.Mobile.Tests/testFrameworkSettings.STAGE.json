@@ -44,10 +44,6 @@
     "isEnabled": "true",
     "filePath": "ApplicationData\\Troubleshooting\\Screenshots"
   },
-  "machineAutomationSettings": {
-    "isEnabled": "true",
-    "packagesToBeInstalled": [ "googlechrome", "firefox --version=65.0.2", "opera" ]
-  },
   "processCleanupSettings": {
     "isParallelExecutionEnabled": "false"
   },
