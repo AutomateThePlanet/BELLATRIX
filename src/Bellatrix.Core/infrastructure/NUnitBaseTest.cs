@@ -36,6 +36,7 @@ public class NUnitBaseTest
 
     public NUnitBaseTest()
     {
+        ServicesCollection.ActiveTestClass.Value = null; // Configure() keeps registering into Main.
         _container = ServicesCollection.Current;
         if (!_isConfigurationExecuted.Value)
         {
@@ -70,19 +71,27 @@ public class NUnitBaseTest
     {
         try
         {
+            ServicesCollection.ActiveTestClass.Value = null;
             var testClassType = GetCurrentExecutionTestClassType();
 
             _container = ServicesCollection.Main.CreateChildServicesCollection(testClassType.FullName);
             _container.RegisterInstance(_container);
             _currentTestExecutionProvider = new PluginProvider();
+            ServicesCollection.ActiveTestClass.Value = _container; // user hooks resolve the class container, also after awaits
             Initialize();
+            ServicesCollection.ActiveTestClass.Value = null;
             InitializeTestExecutionBehaviorObservers(_currentTestExecutionProvider);
             _currentTestExecutionProvider.PreTestsArrange(testClassType, TestContext.CurrentContext.Test.Arguments.ToList());
+            ServicesCollection.ActiveTestClass.Value = _container;
             TestsArrange();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PostTestsArrange(testClassType);
             _currentTestExecutionProvider.PreTestsAct(testClassType, TestContext.CurrentContext.Test.Arguments.ToList());
+            ServicesCollection.ActiveTestClass.Value = _container;
             TestsAct();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PostTestsAct(testClassType, TestContext.CurrentContext.Test.Arguments.ToList());
+            ServicesCollection.ActiveTestClass.Value = _container;
         }
         catch (Exception ex)
         {
@@ -104,8 +113,11 @@ public class NUnitBaseTest
             ////_currentTestExecutionProvider = new PluginProvider();
             ////InitializeTestExecutionBehaviorObservers(_currentTestExecutionProvider);
 
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PreClassCleanup(testClassType);
+            ServicesCollection.ActiveTestClass.Value = ServicesCollection.Main.FindCollection(testClassType.FullName);
             TestsCleanup();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PostClassCleanup(testClassType);
         }
         catch (Exception ex)
@@ -123,6 +135,7 @@ public class NUnitBaseTest
             _thrownException.Value = null;
         }
 
+        ServicesCollection.ActiveTestClass.Value = null;
         var testClassType = GetCurrentExecutionTestClassType();
 
         _container = ServicesCollection.Main.FindCollection(testClassType.FullName);
@@ -137,8 +150,11 @@ public class NUnitBaseTest
         try
         {
             _currentTestExecutionProvider.PreTestInit(TestContext.Test.Name, testMethodMemberInfo, testClassType, TestContext.CurrentContext.Test.Arguments.ToList(), categories, authors, descriptions);
+            ServicesCollection.ActiveTestClass.Value = _container;
             TestInit();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PostTestInit(TestContext.Test.Name, testMethodMemberInfo, testClassType, TestContext.CurrentContext.Test.Arguments.ToList(), categories, authors, descriptions);
+            ServicesCollection.ActiveTestClass.Value = _container;
         }
         catch (Exception ex)
         {
@@ -150,6 +166,7 @@ public class NUnitBaseTest
     [TearDown]
     public void CoreTestCleanup()
     {
+        ServicesCollection.ActiveTestClass.Value = null;
         var testClassType = GetCurrentExecutionTestClassType();
         _container = ServicesCollection.Main.FindCollection(testClassType.FullName);
         var testMethodMemberInfo = GetCurrentExecutionMethodInfo();
@@ -172,12 +189,15 @@ public class NUnitBaseTest
 
         try
         {
+            ServicesCollection.ActiveTestClass.Value = _container;
             TestCleanup();
         }
         catch (Exception ex)
         {
             cleanupExceptions.Add(ex);
         }
+
+        ServicesCollection.ActiveTestClass.Value = null;
 
         try
         {
@@ -188,6 +208,7 @@ public class NUnitBaseTest
             cleanupExceptions.Add(postCleanupException);
         }
 
+        ServicesCollection.ActiveTestClass.Value = _container; // a derived [OneTimeTearDown] may still run async code
         if (cleanupExceptions.Any())
         {
             _currentTestExecutionProvider.TestCleanupFailed(cleanupExceptions.Last(), TestContext.Test.Name, testMethodMemberInfo, testClassType, TestContext.CurrentContext.Test.Arguments.ToList(), categories, authors, descriptions);

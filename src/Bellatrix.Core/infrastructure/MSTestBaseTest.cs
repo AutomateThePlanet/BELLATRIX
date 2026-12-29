@@ -34,6 +34,7 @@ public class MSTestBaseTest
 
     public MSTestBaseTest()
     {
+        ServicesCollection.ActiveTestClass.Value = null; // Configure() keeps registering into Main.
         _currentTestExecutionProvider = new PluginProvider();
         if (!_isConfigurationExecuted.Value)
         {
@@ -67,6 +68,7 @@ public class MSTestBaseTest
     [TestInitialize]
     public void CoreTestInit()
     {
+        ServicesCollection.ActiveTestClass.Value = null;
         ServicesCollection.Current.RegisterInstance(TestContext);
         var testMethodMemberInfo = GetCurrentExecutionMethodInfo();
         var testClassType = GetCurrentExecutionTestClassType();
@@ -81,11 +83,16 @@ public class MSTestBaseTest
         var descriptions = GetAllDescriptions(testMethodMemberInfo);
         try
         {
+            ServicesCollection.ActiveTestClass.Value = _container; // user hooks resolve the class container, also after awaits
             Initialize();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PreTestInit(TestContext.TestName, testMethodMemberInfo, testClassType, new List<object>(), categories, authors, descriptions);
+            ServicesCollection.ActiveTestClass.Value = _container;
             TestInit();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PostTestInit(TestContext.TestName, testMethodMemberInfo, testClassType, new List<object>(), categories, authors, descriptions);
             _startTime.Value = DateTime.Now;
+            ServicesCollection.ActiveTestClass.Value = _container;
         }
         catch (Exception ex)
         {
@@ -97,6 +104,7 @@ public class MSTestBaseTest
     [TestCleanup]
     public void CoreTestCleanup()
     {
+        ServicesCollection.ActiveTestClass.Value = null;
         var testMethodMemberInfo = GetCurrentExecutionMethodInfo();
         var testClassType = GetCurrentExecutionTestClassType();
         var categories = GetAllTestCategories(testMethodMemberInfo);
@@ -112,7 +120,9 @@ public class MSTestBaseTest
             TimeSpan duration = DateTime.Now - _startTime.Value;
 
             _currentTestExecutionProvider.PreTestCleanup((TestOutcome)TestContext.CurrentTestOutcome, duration.TotalMilliseconds, TestContext.TestName, testMethodMemberInfo, testClassType, new List<object>(), categories, authors, descriptions, _thrownException?.Value?.Message, _thrownException?.Value?.StackTrace, _thrownException?.Value);
+            ServicesCollection.ActiveTestClass.Value = _container;
             TestCleanup();
+            ServicesCollection.ActiveTestClass.Value = null;
             _currentTestExecutionProvider.PostTestCleanup((TestOutcome)TestContext.CurrentTestOutcome, duration.TotalMilliseconds, TestContext.TestName, testMethodMemberInfo, testClassType, new List<object>(), categories, authors, descriptions, _thrownException?.Value?.Message, _thrownException?.Value?.StackTrace, _thrownException?.Value);
         }
         catch (Exception ex)
@@ -240,11 +250,15 @@ public class MSTestBaseTest
                 InitializeTestExecutionBehaviorObservers(_currentTestExecutionProvider);
                 TypeForAlreadyExecutedClassInits.Add(TestContext.FullyQualifiedTestClassName);
                 _currentTestExecutionProvider.PreTestsArrange(testClassType, new List<object>());
+                ServicesCollection.ActiveTestClass.Value = _container;
                 Initialize();
                 TestsArrange();
+                ServicesCollection.ActiveTestClass.Value = null;
                 _currentTestExecutionProvider.PostTestsArrange(testClassType);
                 _currentTestExecutionProvider.PreTestsAct(testClassType, new List<object>());
+                ServicesCollection.ActiveTestClass.Value = _container;
                 TestsAct();
+                ServicesCollection.ActiveTestClass.Value = null;
                 _currentTestExecutionProvider.PostTestsAct(testClassType, new List<object>());
             }
         }

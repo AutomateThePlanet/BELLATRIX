@@ -12,6 +12,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using Unity;
 using Unity.Injection;
 using Unity.Lifetime;
@@ -21,6 +22,8 @@ namespace Bellatrix;
 
 public sealed class ServicesCollection : IDisposable
 {
+    // Points to the running test class's container; flows across awaits (set by NUnitBaseTest/MSTestBaseTest).
+    internal static readonly AsyncLocal<ServicesCollection> ActiveTestClass = new AsyncLocal<ServicesCollection>();
     private static ServicesCollection _serviceProvider;
     private readonly IUnityContainer _container;
     private readonly Dictionary<string, ServicesCollection> _containers;
@@ -72,7 +75,7 @@ public sealed class ServicesCollection : IDisposable
                 }
             }
 
-            return _serviceProvider;
+            return ActiveTestClass.Value ?? _serviceProvider;
         }
     }
 
